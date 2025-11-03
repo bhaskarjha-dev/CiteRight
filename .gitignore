@@ -1,0 +1,41 @@
+# Private planning documents - never commit
+.spec/
+CONTRACT.md
+
+# Python & tooling
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Raw regulatory PDFs, local caches, DB dumps, model weights, binary logs
+data/raw/
+data/cache/
+data/models/
+data/snapshots/
+*.pdf
+!tests/fixtures/**/*.pdf
+*.sqlite
+*.sqlite3
+*.db
+*.eval
+*.safetensors
+*.onnx
+*.bin
+
+# Terraform state & plans
+infra/**/*.tfstate
+infra/**/*.tfstate.*
+infra/**/*.tfplan
+infra/**/.terraform/
+infra/**/terraform.tfvars
