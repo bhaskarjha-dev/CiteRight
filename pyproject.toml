@@ -1,0 +1,75 @@
+[project]
+name = "citeright"
+version = "0.1.0"
+description = "Temporal and permission-aware RAG service and MCP server over Indian financial regulation"
+readme = "README.md"
+requires-python = ">=3.13,<3.15"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Bhaskar Jha" }]
+dependencies = [
+    "anthropic>=0.40.0",
+    "fastapi>=0.115.0",
+    "google-genai>=1.0.0",
+    "httpx>=0.28.0",
+    "jsonschema>=4.23.0",
+    "mcp>=1.2.0",
+    "numpy>=2.1.0",
+    "onnxruntime>=1.20.0",
+    "openai>=1.55.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.28.0",
+    "opentelemetry-instrumentation-fastapi>=0.49b0",
+    "opentelemetry-sdk>=1.28.0",
+    "pgvector>=0.3.6",
+    "psycopg[binary,pool]>=3.2.0",
+    "pydantic>=2.10.0",
+    "pyyaml>=6.0.2",
+    "scipy>=1.14.0",
+    "statsmodels>=0.14.0",
+    "tokenizers>=0.20.0",
+    "uvicorn[standard]>=0.32.0",
+]
+
+[project.optional-dependencies]
+ingest = [
+    "beautifulsoup4>=4.12.3",
+    "docling>=2.10.0",
+    "lxml>=5.3.0",
+    "pypdf>=5.1.0",
+]
+
+[project.scripts]
+citeright = "citeright.cli:main"
+
+[dependency-groups]
+dev = [
+    "anyio>=4.6.0",
+    "hypothesis>=6.115.0",
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "respx>=0.21.1",
+    "ruff>=0.8.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.5.0,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 115
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S"]
+ignore = ["S101", "S106", "S603", "S608", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+markers = [
+    "db: tests requiring a PostgreSQL 17 instance with pgvector",
+    "live: tests requiring live external API keys or network calls",
+]
