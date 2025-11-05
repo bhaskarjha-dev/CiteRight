@@ -1,0 +1,23 @@
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check src tests scripts
+        language: system
+        pass_filenames: false
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --check src tests scripts
+        language: system
+        pass_filenames: false
+      - id: hygiene-guard
+        name: repo hygiene and binary size guard
+        entry: uv run python scripts/check_hygiene.py
+        language: system
+        pass_filenames: false
+      - id: gitleaks
+        name: gitleaks secret scan
+        entry: gitleaks protect --staged --redact
+        language: system
+        pass_filenames: false
