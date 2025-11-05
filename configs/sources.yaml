@@ -1,0 +1,84 @@
+# Curated regulatory source catalog for polite incremental ingestion (1 req/s max).
+schema_version: "1.0.0"
+
+fetch_policy:
+  requests_per_second: 1.0
+  user_agent: "CiteRight/0.1 (regulatory compliance research; contact@bhaskarjha.dev)"
+  timeout_seconds: 25.0
+  max_retries: 3
+
+portals:
+  rbi_master_directions:
+    url: "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx"
+    issuer: "RBI"
+    doc_type: "master_direction"
+    redistribution: "allowed"
+    link_only: false
+    max_documents: 130
+    terms_note: "RBI public Master Direction per RBI website Copyright Notice; local index only, verify at source."
+
+  rbi_master_circulars:
+    url: "https://www.rbi.org.in/Scripts/BS_ViewMasCirculars.aspx"
+    issuer: "RBI"
+    doc_type: "master_circular"
+    redistribution: "allowed"
+    link_only: false
+    max_documents: 25
+    terms_note: "RBI public Master Circular per RBI website Copyright Notice."
+
+  rbi_hindi_circulars:
+    url: "https://www.rbi.org.in/hindi/Scripts/BS_ViewMasDirections.aspx"
+    issuer: "RBI"
+    doc_type: "master_direction_hi"
+    language: "hi"
+    redistribution: "allowed"
+    link_only: false
+    max_documents: 15
+    terms_note: "RBI Hindi Master Directions per RBI website Copyright Notice."
+
+  sebi_circulars_index:
+    url: "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=7&smid=0"
+    issuer: "SEBI"
+    doc_type: "circular"
+    redistribution: "permission-required"
+    link_only: true
+    max_documents: 60
+    terms_note: "SEBI citation-only link mode: metadata and official URL indexed without redistributing body text."
+
+abroad_references:
+  # Public-sector regulatory excerpts from FCA (UK), MAS (Singapore), and SEC (US) for cross-jurisdiction slices.
+  - doc_id: "fca-sysc-4-1-general-organisational"
+    issuer: "FCA"
+    doc_type: "handbook_rule"
+    title: "FCA Handbook SYSC 4.1 General Organisational Requirements"
+    official_ref: "FCA/SYSC/4.1"
+    issued_on: "2024-01-01"
+    effective_from: "2024-01-01"
+    applies_to: ["commercial_bank", "amc_broker"]
+    source_url: "https://www.handbook.fca.org.uk/handbook/SYSC/4/1.html"
+    redistribution: "allowed"
+    terms_note: "FCA Handbook public regulatory text with attribution."
+
+  - doc_id: "mas-notice-626-aml-cft"
+    issuer: "MAS"
+    doc_type: "notice"
+    title: "MAS Notice 626 Prevention of Money Laundering and Countering the Financing of Terrorism"
+    official_ref: "MAS/NOTICE/626"
+    issued_on: "2024-04-01"
+    effective_from: "2024-04-01"
+    applies_to: ["commercial_bank", "ppi_pa"]
+    source_url: "https://www.mas.gov.sg/regulation/notices/notice-626"
+    redistribution: "allowed"
+    terms_note: "MAS public notice metadata and regulatory benchmark excerpt."
+
+  - doc_id: "sec-reg-sp-248-30"
+    issuer: "SEC"
+    doc_type: "rule"
+    title: "SEC Regulation S-P 17 CFR 248.30 Safeguard and Incident Response Procedures"
+    official_ref: "17-CFR-248.30"
+    issued_on: "2024-06-03"
+    effective_from: "2024-08-02"
+    applies_to: ["listed_entity", "amc_broker"]
+    source_url: "https://www.ecfr.gov/current/title-17/chapter-II/part-248"
+    redistribution: "allowed"
+    terms_note: "US federal regulation (public domain 17 CFR 248.30)."

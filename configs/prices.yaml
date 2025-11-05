@@ -1,0 +1,62 @@
+# List-price token rate table (USD and INR) for deterministic C5 unit-economics accounting.
+schema_version: "1.0.0"
+effective_date: "2025-11-01"
+usd_to_inr: 84.50
+exchange_rate_source: "RBI reference rate convention (2025-11-01)"
+
+models:
+  gemini-2.5-flash-lite:
+    provider: google
+    input_per_1m_usd: 0.10
+    cached_input_per_1m_usd: 0.025
+    output_per_1m_usd: 0.40
+    free_tier_available: true
+    source: "https://ai.google.dev/gemini-api/docs/pricing"
+
+  gemini-2.5-flash:
+    provider: google
+    input_per_1m_usd: 0.30
+    cached_input_per_1m_usd: 0.075
+    output_per_1m_usd: 2.50
+    free_tier_available: true
+    source: "https://ai.google.dev/gemini-api/docs/pricing"
+
+  gemini-2.5-pro:
+    provider: google
+    input_per_1m_usd: 1.25
+    cached_input_per_1m_usd: 0.3125
+    output_per_1m_usd: 10.00
+    free_tier_available: true
+    source: "https://ai.google.dev/gemini-api/docs/pricing"
+
+  text-embedding-004:
+    provider: google
+    input_per_1m_usd: 0.15
+    cached_input_per_1m_usd: 0.15
+    output_per_1m_usd: 0.00
+    free_tier_available: true
+    source: "https://ai.google.dev/gemini-api/docs/pricing"
+
+  llama-3.3-70b-versatile:
+    provider: groq
+    input_per_1m_usd: 0.59
+    cached_input_per_1m_usd: 0.59
+    output_per_1m_usd: 0.79
+    free_tier_available: true
+    source: "https://groq.com/pricing"
+
+  mistral-small-latest:
+    provider: mistral
+    input_per_1m_usd: 0.10
+    cached_input_per_1m_usd: 0.10
+    output_per_1m_usd: 0.30
+    free_tier_available: true
+    source: "https://mistral.ai/technology/#pricing"
+
+  bge-reranker-v2-m3-local:
+    provider: local
+    input_per_1m_usd: 0.00
+    cached_input_per_1m_usd: 0.00
+    output_per_1m_usd: 0.00
+    free_tier_available: true
+    source: "Local ONNX CPU inference"

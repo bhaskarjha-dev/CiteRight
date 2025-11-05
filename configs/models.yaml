@@ -1,0 +1,63 @@
+# Alias routing configuration for src/citeright/llm.py (official provider SDKs only).
+schema_version: "1.0.0"
+
+aliases:
+  chat-default:
+    primary:
+      provider: google
+      model: gemini-2.5-flash
+      api_mode: generate_content
+      rpm_limit: 15
+      tpm_limit: 250000
+      timeout_s: 20.0
+    fallbacks:
+      - provider: groq
+        model: llama-3.3-70b-versatile
+        api_mode: openai_compat
+        base_url: "https://api.groq.com/openai/v1"
+        rpm_limit: 30
+        tpm_limit: 100000
+        timeout_s: 20.0
+
+  chat-cheap:
+    primary:
+      provider: google
+      model: gemini-2.5-flash-lite
+      api_mode: generate_content
+      rpm_limit: 15
+      tpm_limit: 250000
+      timeout_s: 15.0
+    fallbacks:
+      - provider: mistral
+        model: mistral-small-latest
+        api_mode: openai_compat
+        base_url: "https://api.mistral.ai/v1"
+        rpm_limit: 20
+        tpm_limit: 100000
+        timeout_s: 20.0
+
+  judge:
+    primary:
+      provider: google
+      model: gemini-2.5-pro
+      api_mode: generate_content
+      rpm_limit: 10
+      tpm_limit: 250000
+      timeout_s: 30.0
+
+  embed:
+    primary:
+      provider: google
+      model: text-embedding-004
+      dimensions: 768
+      rpm_limit: 60
+      tpm_limit: 500000
+      timeout_s: 20.0
+
+  rerank:
+    primary:
+      provider: local
+      model: bge-reranker-v2-m3-local
+      rpm_limit: 10000
+      tpm_limit: 10000000
+      timeout_s: 5.0
