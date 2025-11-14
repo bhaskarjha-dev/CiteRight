@@ -1,0 +1,13 @@
+[
+  {
+    "assessment_id": "IA-NPF-2026-03",
+    "doc_id": "rbi-md-dpss-pa-2025-09-15",
+    "assessed_on": "2026-03-05",
+    "status": "compliant",
+    "summary": "Verified automated escrow sweeping and merchant due diligence logs.",
+    "acl": [
+      "tenant_c:compliance",
+      "tenant_c:payments"
+    ]
+  }
+]

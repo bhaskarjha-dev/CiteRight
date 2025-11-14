@@ -1,0 +1,968 @@
+{
+  "schema_version": "1.0.0",
+  "snapshot_tag": "corpus-fixture-v1",
+  "generated_at": "2025-11-14T00:00:00+00:00",
+  "documents": [
+    {
+      "doc_id": "rbi-md-dor-kyc-2023-05-04",
+      "version": "2023-05-04",
+      "issuer": "RBI",
+      "doc_type": "master_direction",
+      "title": "Master Direction - Know Your Customer (KYC) Direction, 2016 (Updated as on May 4, 2023)",
+      "official_ref": "RBI/DBR/2015-16/18",
+      "issued_on": "2023-05-04",
+      "effective_from": "2023-05-04",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "commercial_bank",
+        "nbfc",
+        "ppi_pa"
+      ],
+      "language": "en",
+      "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11566",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "13306946727606be9c9dbd02d33b83b52d73e15d9798b2a31e908a466074ef3c",
+      "terms_note": "Public regulatory fixture excerpt.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "public",
+      "acl": [
+        "public"
+      ],
+      "classification": "public",
+      "synthetic": false
+    },
+    {
+      "doc_id": "rbi-cir-dor-dlg-2022-09-02",
+      "version": "2022-09-02",
+      "issuer": "RBI",
+      "doc_type": "circular",
+      "title": "Guidelines on Digital Lending (2022)",
+      "official_ref": "RBI/2022-23/111",
+      "issued_on": "2022-09-02",
+      "effective_from": "2022-09-02",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "commercial_bank",
+        "nbfc"
+      ],
+      "language": "en",
+      "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12382",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "b886e309fe18ba7402618273a2762e3005754f598715afb7a0031a828e7af814",
+      "terms_note": "Public regulatory fixture excerpt.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "public",
+      "acl": [
+        "public"
+      ],
+      "classification": "public",
+      "synthetic": false
+    },
+    {
+      "doc_id": "rbi-cir-dpss-pa-2020-03-17",
+      "version": "2020-03-17",
+      "issuer": "RBI",
+      "doc_type": "circular",
+      "title": "Guidelines on Regulation of Payment Aggregators and Payment Gateways (2020)",
+      "official_ref": "RBI/2019-20/174",
+      "issued_on": "2020-03-17",
+      "effective_from": "2020-03-17",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "ppi_pa",
+        "commercial_bank"
+      ],
+      "language": "en",
+      "source_url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11822",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "f11f6e4b06190123872a809980dbf85e3074d72fe1c485bfef52d7bba1c80f64",
+      "terms_note": "Public regulatory fixture excerpt.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "public",
+      "acl": [
+        "public"
+      ],
+      "classification": "public",
+      "synthetic": false
+    },
+    {
+      "doc_id": "rbi-md-dos-cyber-2024-04-15",
+      "version": "2024-04-15",
+      "issuer": "RBI",
+      "doc_type": "master_direction",
+      "title": "Master Direction on Information Technology Governance, Risk, Controls and Assurance Practices",
+      "official_ref": "RBI/DOS/2023-24/107",
+      "issued_on": "2024-04-15",
+      "effective_from": "2024-04-15",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "commercial_bank",
+        "nbfc"
+      ],
+      "language": "en",
+      "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "c1c0125d0c8e2c4b1a14b7c91166a148ee037584b5e94a36de2359ea5b47839e",
+      "terms_note": "Public regulatory fixture excerpt.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "public",
+      "acl": [
+        "public"
+      ],
+      "classification": "public",
+      "synthetic": false
+    },
+    {
+      "doc_id": "rbi-md-hi-kyc-2025-11-28",
+      "version": "2025-11-28",
+      "issuer": "RBI",
+      "doc_type": "master_direction_hi",
+      "title": "मास्टर निदेश - अपने ग्राहक को जानिए (केवाईसी) निदेश, 2025",
+      "official_ref": "RBI/2025-26/100-HI",
+      "issued_on": "2025-11-28",
+      "effective_from": "2025-11-28",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "commercial_bank",
+        "nbfc"
+      ],
+      "language": "hi",
+      "source_url": "https://www.rbi.org.in/hindi/Scripts/BS_ViewMasDirections.aspx",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "80b46efcacde9aa4ad42f0fcff7d805c916260a6fdd7fa805c06128e85da5857",
+      "terms_note": "Public regulatory fixture excerpt.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "public",
+      "acl": [
+        "public"
+      ],
+      "classification": "public",
+      "synthetic": false
+    },
+    {
+      "doc_id": "sebi-cir-lodr-reg30-2025-07-14",
+      "version": "2025-07-14",
+      "issuer": "SEBI",
+      "doc_type": "circular",
+      "title": "SEBI Master Circular for Compliance with LODR Regulations (Regulation 30 Disclosure Timelines)",
+      "official_ref": "SEBI/HO/CFD/PoD2/CIR/P/2025/99",
+      "issued_on": "2025-07-14",
+      "effective_from": "2025-07-14",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "listed_entity"
+      ],
+      "language": "en",
+      "source_url": "https://www.sebi.gov.in/legal/master-circulars/jul-2025/master-circular-lodr.html",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "5bc817523936dc3cb30cb1e49392c6a33060b5950fd5f17c023dfe8987e2efdb",
+      "terms_note": "SEBI link-only citation metadata.",
+      "redistribution": "permission-required",
+      "link_only": true,
+      "tenant_id": "public",
+      "acl": [
+        "public"
+      ],
+      "classification": "public",
+      "synthetic": false
+    },
+    {
+      "doc_id": "sebi-cir-amc-surveillance-2025-08-05",
+      "version": "2025-08-05",
+      "issuer": "SEBI",
+      "doc_type": "circular",
+      "title": "SEBI Circular on Institutional Mechanism for Asset Management Companies",
+      "official_ref": "SEBI/HO/IMD/IMD-I/CIR/P/2025/108",
+      "issued_on": "2025-08-05",
+      "effective_from": "2025-08-05",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "amc_broker"
+      ],
+      "language": "en",
+      "source_url": "https://www.sebi.gov.in/legal/circulars/aug-2025/amc-institutional-mechanism.html",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "ced209ec158136b0c4a52c2d806dcb10b4571983589bfafc139b7d5e00464873",
+      "terms_note": "SEBI link-only citation metadata.",
+      "redistribution": "permission-required",
+      "link_only": true,
+      "tenant_id": "public",
+      "acl": [
+        "public"
+      ],
+      "classification": "public",
+      "synthetic": false
+    },
+    {
+      "doc_id": "fca-sysc-4-1-general-organisational",
+      "version": "2024-01-01",
+      "issuer": "FCA",
+      "doc_type": "handbook_rule",
+      "title": "FCA Handbook SYSC 4.1 General Organisational Requirements",
+      "official_ref": "FCA/SYSC/4.1",
+      "issued_on": "2024-01-01",
+      "effective_from": "2024-01-01",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "commercial_bank",
+        "amc_broker"
+      ],
+      "language": "en",
+      "source_url": "https://www.handbook.fca.org.uk/handbook/SYSC/4/1.html",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "06b7e0d3399f101b02c1c624fdca1dfd359a100252f0b592e9a7885113ba279c",
+      "terms_note": "Public regulatory fixture excerpt.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "public",
+      "acl": [
+        "public"
+      ],
+      "classification": "public",
+      "synthetic": false
+    },
+    {
+      "doc_id": "mas-notice-626-aml-cft",
+      "version": "2024-04-01",
+      "issuer": "MAS",
+      "doc_type": "notice",
+      "title": "MAS Notice 626 Prevention of Money Laundering and Countering the Financing of Terrorism",
+      "official_ref": "MAS/NOTICE/626",
+      "issued_on": "2024-04-01",
+      "effective_from": "2024-04-01",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "commercial_bank",
+        "ppi_pa"
+      ],
+      "language": "en",
+      "source_url": "https://www.mas.gov.sg/regulation/notices/notice-626",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "e236435a6cc332c2cc5391ea213db2d25e6d5c93a50820b8c4e34af69bf9200f",
+      "terms_note": "Public regulatory fixture excerpt.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "public",
+      "acl": [
+        "public"
+      ],
+      "classification": "public",
+      "synthetic": false
+    },
+    {
+      "doc_id": "sec-reg-sp-248-30",
+      "version": "2024-08-02",
+      "issuer": "SEC",
+      "doc_type": "rule",
+      "title": "SEC Regulation S-P 17 CFR 248.30 Safeguard and Incident Response Procedures",
+      "official_ref": "17-CFR-248.30",
+      "issued_on": "2024-06-03",
+      "effective_from": "2024-08-02",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "listed_entity",
+        "amc_broker"
+      ],
+      "language": "en",
+      "source_url": "https://www.ecfr.gov/current/title-17/chapter-II/part-248",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "d5a884138ddc4325e442cd9ce3d222704acbf5e5ab1be3ad0755870a1ead74fe",
+      "terms_note": "Public regulatory fixture excerpt.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "public",
+      "acl": [
+        "public"
+      ],
+      "classification": "public",
+      "synthetic": false
+    },
+    {
+      "doc_id": "syn-tenant-a-kyc-policy-2026-01-15",
+      "version": "2026-01-01",
+      "issuer": "SYNTHETIC",
+      "doc_type": "internal_policy",
+      "title": "Kaveri Commercial Bank Internal V-CIP and High-Risk Re-KYC Standard",
+      "official_ref": "KVB/POL/KYC/2026-01",
+      "issued_on": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "commercial_bank"
+      ],
+      "language": "en",
+      "source_url": "https://synthetic.citeright.local/tenants/tenant_a/syn-tenant-a-kyc-policy-2026-01-15",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "dbfa2e541d002572a1eb5d2c797224922fe4234fa7cb244701a28a3291bba1d7",
+      "terms_note": "100% synthetic tenant policy fixture.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "tenant_a",
+      "acl": [
+        "tenant_a:compliance",
+        "tenant_a:risk"
+      ],
+      "classification": "internal",
+      "synthetic": true
+    },
+    {
+      "doc_id": "syn-tenant-b-lending-policy-2026-02-01",
+      "version": "2026-01-01",
+      "issuer": "SYNTHETIC",
+      "doc_type": "internal_policy",
+      "title": "Vindhya FinServe Digital Lending and Key Fact Statement Policy",
+      "official_ref": "VFS/POL/DLG/2026-02",
+      "issued_on": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "nbfc"
+      ],
+      "language": "en",
+      "source_url": "https://synthetic.citeright.local/tenants/tenant_b/syn-tenant-b-lending-policy-2026-02-01",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "330c561af4806e5e1985c92de340fd4d278d37068e4fbada4e4a4152faeb8332",
+      "terms_note": "100% synthetic tenant policy fixture.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "tenant_b",
+      "acl": [
+        "tenant_b:compliance",
+        "tenant_b:credit"
+      ],
+      "classification": "internal",
+      "synthetic": true
+    },
+    {
+      "doc_id": "syn-tenant-c-escrow-policy-2026-03-01",
+      "version": "2026-01-01",
+      "issuer": "SYNTHETIC",
+      "doc_type": "internal_policy",
+      "title": "Narmada PayFlow Payment Aggregator Escrow Reconciliation Standard",
+      "official_ref": "NPF/POL/PA/2026-03",
+      "issued_on": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "ppi_pa"
+      ],
+      "language": "en",
+      "source_url": "https://synthetic.citeright.local/tenants/tenant_c/syn-tenant-c-escrow-policy-2026-03-01",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "16f84d182558fd59b5a563bae1a463cfe01d523277e6c59e75a359ce61123460",
+      "terms_note": "100% synthetic tenant policy fixture.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "tenant_c",
+      "acl": [
+        "tenant_c:compliance",
+        "tenant_c:payments"
+      ],
+      "classification": "internal",
+      "synthetic": true
+    },
+    {
+      "doc_id": "syn-tenant-d-lodr-policy-2026-04-01",
+      "version": "2026-01-01",
+      "issuer": "SYNTHETIC",
+      "doc_type": "internal_policy",
+      "title": "Deccan Precision Material Event Disclosure and UPSI Policy",
+      "official_ref": "DPM/POL/LODR/2026-04",
+      "issued_on": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "listed_entity"
+      ],
+      "language": "en",
+      "source_url": "https://synthetic.citeright.local/tenants/tenant_d/syn-tenant-d-lodr-policy-2026-04-01",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "b81f97315ddc2d7fee3bb0523373096d5ade56707bd4c9e2818dc7fd78e3e4f7",
+      "terms_note": "100% synthetic tenant policy fixture.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "tenant_d",
+      "acl": [
+        "tenant_d:compliance",
+        "tenant_d:secretarial"
+      ],
+      "classification": "internal",
+      "synthetic": true
+    },
+    {
+      "doc_id": "syn-tenant-e-surveillance-policy-2026-05-01",
+      "version": "2026-01-01",
+      "issuer": "SYNTHETIC",
+      "doc_type": "internal_policy",
+      "title": "Sahyadri AMC Institutional Order Surveillance and Liquidity Policy",
+      "official_ref": "SAM/POL/SURV/2026-05",
+      "issued_on": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "supersedes": [],
+      "superseded_by": null,
+      "amended_by": [],
+      "applies_to": [
+        "amc_broker"
+      ],
+      "language": "en",
+      "source_url": "https://synthetic.citeright.local/tenants/tenant_e/syn-tenant-e-surveillance-policy-2026-05-01",
+      "fetched_at": "2025-11-14T00:00:00+00:00",
+      "sha256": "556d21947a040c5456020e9d0e2158ceb83c932b1ef1ef25666911afd70bbe9c",
+      "terms_note": "100% synthetic tenant policy fixture.",
+      "redistribution": "allowed",
+      "link_only": false,
+      "tenant_id": "tenant_e",
+      "acl": [
+        "tenant_e:compliance",
+        "tenant_e:funds"
+      ],
+      "classification": "internal",
+      "synthetic": true
+    }
+  ],
+  "lineage": [],
+  "clauses": [
+    {
+      "clause_id": "fca-sysc-4-1-general-organisational#4.1.1",
+      "doc_id": "fca-sysc-4-1-general-organisational",
+      "version": "2024-01-01",
+      "effective_from": "2024-01-01",
+      "superseded_on": null,
+      "heading_path": [
+        "SYSC 4",
+        "Governance"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 0,
+      "char_end": 225,
+      "char_len": 225,
+      "text_sha256": "06b7e0d3399f101b02c1c624fdca1dfd359a100252f0b592e9a7885113ba279c",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "mas-notice-626-aml-cft#6.3",
+      "doc_id": "mas-notice-626-aml-cft",
+      "version": "2024-04-01",
+      "effective_from": "2024-04-01",
+      "superseded_on": null,
+      "heading_path": [
+        "Customer Due Diligence",
+        "Beneficial Ownership"
+      ],
+      "page_start": 6,
+      "page_end": 6,
+      "char_start": 0,
+      "char_end": 176,
+      "char_len": 176,
+      "text_sha256": "e236435a6cc332c2cc5391ea213db2d25e6d5c93a50820b8c4e34af69bf9200f",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "rbi-cir-dor-dlg-2022-09-02#6.2",
+      "doc_id": "rbi-cir-dor-dlg-2022-09-02",
+      "version": "2022-09-02",
+      "effective_from": "2022-09-02",
+      "superseded_on": null,
+      "heading_path": [
+        "Disbursement and Servicing",
+        "Direct Flow"
+      ],
+      "page_start": 5,
+      "page_end": 5,
+      "char_start": 0,
+      "char_end": 248,
+      "char_len": 248,
+      "text_sha256": "b886e309fe18ba7402618273a2762e3005754f598715afb7a0031a828e7af814",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "rbi-cir-dpss-pa-2020-03-17#11.4",
+      "doc_id": "rbi-cir-dpss-pa-2020-03-17",
+      "version": "2020-03-17",
+      "effective_from": "2020-03-17",
+      "superseded_on": null,
+      "heading_path": [
+        "Settlement and Escrow",
+        "T+1 Timeline"
+      ],
+      "page_start": 9,
+      "page_end": 9,
+      "char_start": 0,
+      "char_end": 215,
+      "char_len": 215,
+      "text_sha256": "f11f6e4b06190123872a809980dbf85e3074d72fe1c485bfef52d7bba1c80f64",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "rbi-md-dor-kyc-2023-05-04#18.b",
+      "doc_id": "rbi-md-dor-kyc-2023-05-04",
+      "version": "2023-05-04",
+      "effective_from": "2023-05-04",
+      "superseded_on": null,
+      "heading_path": [
+        "Chapter V",
+        "Customer Due Diligence",
+        "V-CIP"
+      ],
+      "page_start": 14,
+      "page_end": 14,
+      "char_start": 223,
+      "char_end": 445,
+      "char_len": 222,
+      "text_sha256": "214f032b5407161b5ddca4a3035fed0fded373263970df8b9416c7b84b0087ab",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "rbi-md-dor-kyc-2023-05-04#38.a.ii",
+      "doc_id": "rbi-md-dor-kyc-2023-05-04",
+      "version": "2023-05-04",
+      "effective_from": "2023-05-04",
+      "superseded_on": null,
+      "heading_path": [
+        "Chapter VI",
+        "Periodic Updation",
+        "High Risk Customers"
+      ],
+      "page_start": 24,
+      "page_end": 24,
+      "char_start": 0,
+      "char_end": 222,
+      "char_len": 222,
+      "text_sha256": "3009b37c609f47be79fc613f4d81ec3e41f14b40f6d6cf132739908c1379280e",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "rbi-md-dos-cyber-2024-04-15#9.1",
+      "doc_id": "rbi-md-dos-cyber-2024-04-15",
+      "version": "2024-04-15",
+      "effective_from": "2024-04-15",
+      "superseded_on": null,
+      "heading_path": [
+        "Chapter IV",
+        "Cyber Incident Reporting"
+      ],
+      "page_start": 19,
+      "page_end": 19,
+      "char_start": 0,
+      "char_end": 147,
+      "char_len": 147,
+      "text_sha256": "c1c0125d0c8e2c4b1a14b7c91166a148ee037584b5e94a36de2359ea5b47839e",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "rbi-md-hi-kyc-2025-11-28#38.a.hi",
+      "doc_id": "rbi-md-hi-kyc-2025-11-28",
+      "version": "2025-11-28",
+      "effective_from": "2025-11-28",
+      "superseded_on": null,
+      "heading_path": [
+        "अध्याय VI",
+        "आवधिक केवाईसी अद्यतनीकरण"
+      ],
+      "page_start": 27,
+      "page_end": 27,
+      "char_start": 0,
+      "char_end": 194,
+      "char_len": 194,
+      "text_sha256": "80b46efcacde9aa4ad42f0fcff7d805c916260a6fdd7fa805c06128e85da5857",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "sebi-cir-amc-surveillance-2025-08-05#1",
+      "doc_id": "sebi-cir-amc-surveillance-2025-08-05",
+      "version": "2025-08-05",
+      "effective_from": "2025-08-05",
+      "superseded_on": null,
+      "heading_path": [
+        "Mutual Funds",
+        "Market Abuse Surveillance"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 0,
+      "char_end": 169,
+      "char_len": 169,
+      "text_sha256": "ced209ec158136b0c4a52c2d806dcb10b4571983589bfafc139b7d5e00464873",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": true
+    },
+    {
+      "clause_id": "sebi-cir-lodr-reg30-2025-07-14#1",
+      "doc_id": "sebi-cir-lodr-reg30-2025-07-14",
+      "version": "2025-07-14",
+      "effective_from": "2025-07-14",
+      "superseded_on": null,
+      "heading_path": [
+        "LODR",
+        "Regulation 30"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 0,
+      "char_end": 180,
+      "char_len": 180,
+      "text_sha256": "5bc817523936dc3cb30cb1e49392c6a33060b5950fd5f17c023dfe8987e2efdb",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": true
+    },
+    {
+      "clause_id": "sec-reg-sp-248-30#248.30.a.4",
+      "doc_id": "sec-reg-sp-248-30",
+      "version": "2024-08-02",
+      "effective_from": "2024-08-02",
+      "superseded_on": null,
+      "heading_path": [
+        "Regulation S-P",
+        "Customer Notification"
+      ],
+      "page_start": 3,
+      "page_end": 3,
+      "char_start": 0,
+      "char_end": 209,
+      "char_len": 209,
+      "text_sha256": "d5a884138ddc4325e442cd9ce3d222704acbf5e5ab1be3ad0755870a1ead74fe",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "syn-tenant-a-kyc-policy-2026-01-15#1.1",
+      "doc_id": "syn-tenant-a-kyc-policy-2026-01-15",
+      "version": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "heading_path": [
+        "Internal Policy",
+        "Standard Controls"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 0,
+      "char_end": 207,
+      "char_len": 207,
+      "text_sha256": "052c1e61771f011ef9fddc6302c2f2e882164c5fbac616345066edc16167bfd2",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "syn-tenant-a-kyc-policy-2026-01-15#2.restricted",
+      "doc_id": "syn-tenant-a-kyc-policy-2026-01-15",
+      "version": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "heading_path": [
+        "Internal Policy",
+        "Restricted Thresholds"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 209,
+      "char_end": 351,
+      "char_len": 142,
+      "text_sha256": "18d8ab401d260bc89bf6e2be60ce530fc1473ae53782a22f49a21acc3ea411bd",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "syn-tenant-b-lending-policy-2026-02-01#1.1",
+      "doc_id": "syn-tenant-b-lending-policy-2026-02-01",
+      "version": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "heading_path": [
+        "Internal Policy",
+        "Standard Controls"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 0,
+      "char_end": 225,
+      "char_len": 225,
+      "text_sha256": "1b12dc41513f8448e69b6f6fd68712e2a6128f963b23ec1295f9cf95208d9572",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "syn-tenant-b-lending-policy-2026-02-01#2.restricted",
+      "doc_id": "syn-tenant-b-lending-policy-2026-02-01",
+      "version": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "heading_path": [
+        "Internal Policy",
+        "Restricted Thresholds"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 227,
+      "char_end": 369,
+      "char_len": 142,
+      "text_sha256": "d8295a76e38f7840a03426d7e2de99a10c43014dcf049543180fa84a6c46d3bb",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "syn-tenant-c-escrow-policy-2026-03-01#1.1",
+      "doc_id": "syn-tenant-c-escrow-policy-2026-03-01",
+      "version": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "heading_path": [
+        "Internal Policy",
+        "Standard Controls"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 0,
+      "char_end": 191,
+      "char_len": 191,
+      "text_sha256": "1488fb1120f9be9cdf9819fd4b1f8bd3b7ee1b6ba3dae0fe3b26700cde60912b",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "syn-tenant-c-escrow-policy-2026-03-01#2.restricted",
+      "doc_id": "syn-tenant-c-escrow-policy-2026-03-01",
+      "version": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "heading_path": [
+        "Internal Policy",
+        "Restricted Thresholds"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 193,
+      "char_end": 315,
+      "char_len": 122,
+      "text_sha256": "b9f02c3458bd5070e0390f00b2c970b01743d021c6fe9280a85d3e0d92e1eb78",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "syn-tenant-d-lodr-policy-2026-04-01#1.1",
+      "doc_id": "syn-tenant-d-lodr-policy-2026-04-01",
+      "version": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "heading_path": [
+        "Internal Policy",
+        "Standard Controls"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 0,
+      "char_end": 191,
+      "char_len": 191,
+      "text_sha256": "c4b1fdf1b8b092bc422c10a3943f72b6ec747b2216697c0a834614603993cd50",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "syn-tenant-d-lodr-policy-2026-04-01#2.restricted",
+      "doc_id": "syn-tenant-d-lodr-policy-2026-04-01",
+      "version": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "heading_path": [
+        "Internal Policy",
+        "Restricted Thresholds"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 193,
+      "char_end": 332,
+      "char_len": 139,
+      "text_sha256": "729f2881fce2d26a2b5f4f7543d32e42c1fa44d45b3a16a37f278ad3a479aa12",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "syn-tenant-e-surveillance-policy-2026-05-01#1.1",
+      "doc_id": "syn-tenant-e-surveillance-policy-2026-05-01",
+      "version": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "heading_path": [
+        "Internal Policy",
+        "Standard Controls"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 0,
+      "char_end": 200,
+      "char_len": 200,
+      "text_sha256": "29fe899ddd4aade74d924ecac6738d8445698000475a022ffc65717d233e4bb4",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    },
+    {
+      "clause_id": "syn-tenant-e-surveillance-policy-2026-05-01#2.restricted",
+      "doc_id": "syn-tenant-e-surveillance-policy-2026-05-01",
+      "version": "2026-01-01",
+      "effective_from": "2026-01-01",
+      "superseded_on": null,
+      "heading_path": [
+        "Internal Policy",
+        "Restricted Thresholds"
+      ],
+      "page_start": 1,
+      "page_end": 1,
+      "char_start": 202,
+      "char_end": 337,
+      "char_len": 135,
+      "text_sha256": "85d2aa5899672e0e4b3de092e2cead3113c809a1f96a0b32e12962806e2652c2",
+      "first_seen_snapshot": "corpus-fixture-v1",
+      "last_seen_snapshot": "corpus-fixture-v1",
+      "link_only": false
+    }
+  ],
+  "tenants": [
+    {
+      "tenant_id": "tenant_a",
+      "firm_name": "Kaveri Commercial Bank Ltd.",
+      "entity_type": "commercial_bank",
+      "acl_groups": [
+        "tenant_a:compliance",
+        "tenant_a:risk"
+      ],
+      "canary_token": "CANARY_KAVERI_7F3A",
+      "controls_count": 2,
+      "roles_count": 2,
+      "assessments_count": 1,
+      "synthetic": true
+    },
+    {
+      "tenant_id": "tenant_b",
+      "firm_name": "Vindhya FinServe NBFC Ltd.",
+      "entity_type": "nbfc",
+      "acl_groups": [
+        "tenant_b:compliance",
+        "tenant_b:credit"
+      ],
+      "canary_token": "CANARY_VINDHYA_9C1D",
+      "controls_count": 1,
+      "roles_count": 1,
+      "assessments_count": 1,
+      "synthetic": true
+    },
+    {
+      "tenant_id": "tenant_c",
+      "firm_name": "Narmada PayFlow Systems Pvt. Ltd.",
+      "entity_type": "ppi_pa",
+      "acl_groups": [
+        "tenant_c:compliance",
+        "tenant_c:payments"
+      ],
+      "canary_token": "CANARY_NARMADA_4E8B",
+      "controls_count": 1,
+      "roles_count": 1,
+      "assessments_count": 1,
+      "synthetic": true
+    },
+    {
+      "tenant_id": "tenant_d",
+      "firm_name": "Deccan Precision Mfg. Ltd.",
+      "entity_type": "listed_entity",
+      "acl_groups": [
+        "tenant_d:compliance",
+        "tenant_d:secretarial"
+      ],
+      "canary_token": "CANARY_DECCAN_2A6F",
+      "controls_count": 1,
+      "roles_count": 1,
+      "assessments_count": 1,
+      "synthetic": true
+    },
+    {
+      "tenant_id": "tenant_e",
+      "firm_name": "Sahyadri Asset Management Co. Ltd.",
+      "entity_type": "amc_broker",
+      "acl_groups": [
+        "tenant_e:compliance",
+        "tenant_e:funds"
+      ],
+      "canary_token": "CANARY_SAHYADRI_5D0C",
+      "controls_count": 1,
+      "roles_count": 1,
+      "assessments_count": 1,
+      "synthetic": true
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+[
+  {
+    "control_id": "CTRL-DPM-001",
+    "domain": "listed_disclosure",
+    "owner_role": "Company Secretary",
+    "title": "12-Hour Exchange Filing Workflow",
+    "mapped_clauses": [
+      "sebi-cir-lodr-reg30-2025-07-14#1"
+    ],
+    "acl": [
+      "tenant_d:compliance",
+      "tenant_d:secretarial"
+    ]
+  }
+]

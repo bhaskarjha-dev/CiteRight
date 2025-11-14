@@ -1,0 +1,13 @@
+[
+  {
+    "assessment_id": "IA-SAM-2026-05",
+    "doc_id": "sebi-cir-amc-surveillance-2025-08-05",
+    "assessed_on": "2026-05-15",
+    "status": "compliant",
+    "summary": "Verified voice-log retention and trade allocation audit trail.",
+    "acl": [
+      "tenant_e:compliance",
+      "tenant_e:funds"
+    ]
+  }
+]

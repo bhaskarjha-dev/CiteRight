@@ -1,0 +1,15 @@
+[
+  {
+    "control_id": "CTRL-SAM-001",
+    "domain": "market_surveillance",
+    "owner_role": "Chief Vigilance Officer",
+    "title": "Dealing Room Surveillance Retention",
+    "mapped_clauses": [
+      "sebi-cir-amc-surveillance-2025-08-05#1"
+    ],
+    "acl": [
+      "tenant_e:compliance",
+      "tenant_e:funds"
+    ]
+  }
+]

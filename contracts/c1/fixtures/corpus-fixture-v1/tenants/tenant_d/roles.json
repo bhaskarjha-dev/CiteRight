@@ -1,0 +1,11 @@
+[
+  {
+    "role_id": "ROLE-DPM-CS",
+    "role_name": "Company Secretary",
+    "approver_scope": "lodr_filings,upsi_controls",
+    "acl": [
+      "tenant_d:compliance",
+      "tenant_d:secretarial"
+    ]
+  }
+]

@@ -1,0 +1,11 @@
+[
+  {
+    "role_id": "ROLE-SAM-CVO",
+    "role_name": "Chief Vigilance Officer",
+    "approver_scope": "dealing_room,trustee_reporting",
+    "acl": [
+      "tenant_e:compliance",
+      "tenant_e:funds"
+    ]
+  }
+]
