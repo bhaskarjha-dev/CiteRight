@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from citeright.config import REPO_ROOT
+from citeright.db.retrieval import InMemoryClauseRecord, InMemoryCorpusStore, InMemoryLineageRecord
 from citeright.ingest.parser import ParsedTableAudit
 from citeright.ingest.supersession import LineageEdge, build_clause_versions
 from citeright.ingest.tenants import FIRM_SPECS, build_synthetic_tenants
@@ -656,3 +657,90 @@ def write_c1_fixtures(base_dir: Path | None = None) -> tuple[Path, Path]:
     return paths[0], paths[1]
 
 
+def load_inmemory_fixture_store(snapshot_tag: str = "corpus-fixture-v2") -> InMemoryCorpusStore:
+    """Load a deterministic InMemoryCorpusStore from committed C1 fixture snapshots."""
+    snap_dir = FIXTURES_DIR / snapshot_tag
+    if not (snap_dir / "manifest.json").exists():
+        write_c1_fixtures()
+
+    manifest = json.loads((snap_dir / "manifest.json").read_text(encoding="utf-8"))
+    clause_records: list[InMemoryClauseRecord] = []
+    with (snap_dir / "clauses.jsonl").open("r", encoding="utf-8") as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            clause_records.append(
+                InMemoryClauseRecord(
+                    clause_version_id=f"{row['clause_id']}@{row['effective_from']}",
+                    clause_id=row["clause_id"],
+                    doc_id=row["doc_id"],
+                    doc_title=row["doc_title"],
+                    issuer=row["issuer"],
+                    official_ref=row["official_ref"],
+                    version=date.fromisoformat(row["version"]),
+                    effective_from=date.fromisoformat(row["effective_from"]),
+                    superseded_on=(date.fromisoformat(row["superseded_on"]) if row.get("superseded_on") else None),
+                    applies_to=tuple(row["applies_to"]),
+                    heading_path=tuple(row["heading_path"]),
+                    page_start=int(row["page_start"]),
+                    page_end=int(row["page_end"]),
+                    char_start=int(row["char_start"]),
+                    char_end=int(row["char_end"]),
+                    text=row["text"],
+                    text_sha256=row["text_sha256"],
+                    official_refs=tuple(row.get("official_refs", [])),
+                    link_only=bool(row.get("link_only", False)),
+                    source_url=row["source_url"],
+                    tenant_id=row["tenant_id"],
+                    acl=tuple(row["acl"]),
+                    classification=row["classification"],
+                    snapshot_tag=snapshot_tag,
+                    embedding=_deterministic_hash_vec(row["text"]),
+                )
+            )
+
+    lineage_records = [
+        InMemoryLineageRecord(
+            source_doc_id=edge["source_doc_id"],
+            target_doc_id=edge["target_doc_id"],
+            relation_type=edge["relation_type"],
+            effective_from=date.fromisoformat(edge["effective_from"]),
+            affected_clauses=tuple(edge.get("affected_clauses", ())),
+            evidence_note=edge.get("evidence_note", ""),
+            snapshot_tag=snapshot_tag,
+            tenant_id="public",
+            acl=("public",),
+        )
+        for edge in manifest.get("lineage", [])
+    ]
+    return InMemoryCorpusStore(clause_records, lineage_records, snapshot_tag=snapshot_tag)
+
+
+def _deterministic_hash_vec(text: str, dims: int = 768) -> list[float]:
+    """Deterministic lightweight pseudo-embedding used strictly for offline fixture smoke checks."""
+    vec = [0.0] * dims
+    for tok in text.lower().split():
+        idx = int(hashlib.sha256(tok.encode("utf-8")).hexdigest()[:8], 16) % dims
+        vec[idx] += 1.0
+    norm = sum(v * v for v in vec) ** 0.5
+    if norm > 0:
+        return [v / norm for v in vec]
+    return vec
+
+
+def default_fixture_table_audits() -> list[ParsedTableAudit]:
+    """Generate baseline structural check entries for fixture annexures (overridden by Docling live audit)."""
+    return [
+        ParsedTableAudit(
+            doc_id="rbi-md-dor-kyc-2025-11-28",
+            table_index=1,
+            page_number=27,
+            row_count=3,
+            col_count=3,
+            non_empty_cell_ratio=1.0,
+            headers=("Risk Category", "Re-KYC Interval", "Documentary Requirement"),
+            verified=True,
+            notes="Fixture structural reference",
+        )
+    ]
