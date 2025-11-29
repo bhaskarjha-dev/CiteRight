@@ -1,0 +1,27 @@
+[
+  {
+    "control_id": "CTRL-KVB-001",
+    "domain": "kyc_aml",
+    "owner_role": "Chief Compliance Officer",
+    "title": "Dual-Reviewer V-CIP Recording Audit",
+    "mapped_clauses": [
+      "rbi-md-dor-kyc-2025-11-28#18.b"
+    ],
+    "acl": [
+      "tenant_a:compliance",
+      "tenant_a:risk"
+    ]
+  },
+  {
+    "control_id": "CTRL-KVB-002",
+    "domain": "cyber_resilience",
+    "owner_role": "Chief Information Security Officer",
+    "title": "6-Hour Incident Telemetry Escalation",
+    "mapped_clauses": [
+      "rbi-md-dos-cyber-2024-04-15#9.1"
+    ],
+    "acl": [
+      "tenant_a:risk"
+    ]
+  }
+]

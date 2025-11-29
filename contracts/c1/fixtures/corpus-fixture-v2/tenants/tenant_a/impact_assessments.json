@@ -1,0 +1,13 @@
+[
+  {
+    "assessment_id": "IA-KVB-2026-01",
+    "doc_id": "rbi-md-dor-kyc-2025-11-28",
+    "assessed_on": "2026-01-20",
+    "status": "compliant_with_gap_closed",
+    "summary": "Mapped consolidated KYC Master Direction to V-CIP retention controls.",
+    "acl": [
+      "tenant_a:compliance",
+      "tenant_a:risk"
+    ]
+  }
+]

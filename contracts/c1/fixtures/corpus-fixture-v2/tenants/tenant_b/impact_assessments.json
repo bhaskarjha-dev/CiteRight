@@ -1,0 +1,13 @@
+[
+  {
+    "assessment_id": "IA-VFS-2026-02",
+    "doc_id": "rbi-md-dor-digital-lending-2025-05-08",
+    "assessed_on": "2026-02-10",
+    "status": "in_progress",
+    "summary": "Updated KFS APR disclosure template across LSP integrations.",
+    "acl": [
+      "tenant_b:compliance",
+      "tenant_b:credit"
+    ]
+  }
+]

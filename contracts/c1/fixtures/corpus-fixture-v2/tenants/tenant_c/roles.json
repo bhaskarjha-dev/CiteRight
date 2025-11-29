@@ -1,0 +1,11 @@
+[
+  {
+    "role_id": "ROLE-NPF-EOL",
+    "role_name": "Escrow Operations Lead",
+    "approver_scope": "settlement,merchant_onboarding",
+    "acl": [
+      "tenant_c:compliance",
+      "tenant_c:payments"
+    ]
+  }
+]

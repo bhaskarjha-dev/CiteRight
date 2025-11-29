@@ -1,0 +1,19 @@
+[
+  {
+    "role_id": "ROLE-KVB-CCO",
+    "role_name": "Chief Compliance Officer",
+    "approver_scope": "kyc_aml,regulatory_reporting",
+    "acl": [
+      "tenant_a:compliance",
+      "tenant_a:risk"
+    ]
+  },
+  {
+    "role_id": "ROLE-KVB-CRO",
+    "role_name": "Chief Risk Officer",
+    "approver_scope": "operational_risk,escalation",
+    "acl": [
+      "tenant_a:risk"
+    ]
+  }
+]

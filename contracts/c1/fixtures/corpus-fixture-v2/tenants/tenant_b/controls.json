@@ -1,0 +1,15 @@
+[
+  {
+    "control_id": "CTRL-VFS-001",
+    "domain": "digital_lending",
+    "owner_role": "Head of Credit Operations",
+    "title": "Direct Lender-to-Borrower Disbursement Gate",
+    "mapped_clauses": [
+      "rbi-md-dor-digital-lending-2025-05-08#6.2"
+    ],
+    "acl": [
+      "tenant_b:compliance",
+      "tenant_b:credit"
+    ]
+  }
+]

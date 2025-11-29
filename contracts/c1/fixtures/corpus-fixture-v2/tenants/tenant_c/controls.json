@@ -1,0 +1,15 @@
+[
+  {
+    "control_id": "CTRL-NPF-001",
+    "domain": "payment_settlement",
+    "owner_role": "Escrow Operations Lead",
+    "title": "Daily T+1 Escrow Balance Lock",
+    "mapped_clauses": [
+      "rbi-md-dpss-pa-2025-09-15#11.4"
+    ],
+    "acl": [
+      "tenant_c:compliance",
+      "tenant_c:payments"
+    ]
+  }
+]

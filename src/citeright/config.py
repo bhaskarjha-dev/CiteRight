@@ -120,7 +120,7 @@ class Settings:
         )
     )
     snapshot_tag: str = field(
-        default_factory=lambda: os.environ.get("CITERIGHT_SNAPSHOT_TAG", "corpus-fixture-v1")
+        default_factory=lambda: os.environ.get("CITERIGHT_SNAPSHOT_TAG", "corpus-fixture-v2")
     )
     auth_mode: str = field(default_factory=lambda: os.environ.get("CITERIGHT_AUTH_MODE", "oidc"))
     oauth_issuer: str = field(

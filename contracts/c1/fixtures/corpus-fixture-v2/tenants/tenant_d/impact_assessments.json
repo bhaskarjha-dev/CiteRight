@@ -1,0 +1,13 @@
+[
+  {
+    "assessment_id": "IA-DPM-2026-04",
+    "doc_id": "sebi-cir-lodr-reg30-2025-07-14",
+    "assessed_on": "2026-04-12",
+    "status": "compliant",
+    "summary": "Aligned internal materiality matrix to SEBI LODR circular thresholds.",
+    "acl": [
+      "tenant_d:compliance",
+      "tenant_d:secretarial"
+    ]
+  }
+]

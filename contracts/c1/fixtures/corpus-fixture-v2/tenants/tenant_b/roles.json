@@ -1,0 +1,11 @@
+[
+  {
+    "role_id": "ROLE-VFS-NCO",
+    "role_name": "Nodal Compliance Officer",
+    "approver_scope": "digital_lending,fair_practices",
+    "acl": [
+      "tenant_b:compliance",
+      "tenant_b:credit"
+    ]
+  }
+]
