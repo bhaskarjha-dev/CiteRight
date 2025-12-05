@@ -12,6 +12,7 @@ from citeright.api.schemas import SearchRequest, SearchResponse, SearchResultIte
 from citeright.config import Settings
 from citeright.db.retrieval import CorpusStore, PostgresCorpusStore
 from citeright.ingest.fixtures import load_inmemory_fixture_store
+from citeright.mcp.server import mount_sse_mcp
 
 
 def create_app(
@@ -94,4 +95,5 @@ def create_app(
         ]
         return SearchResponse(snapshot_tag=snap, trace_id=uuid.uuid4().hex, results=items)
 
+    mount_sse_mcp(app, active_store, snapshot_tag=cfg.snapshot_tag)
     return app
