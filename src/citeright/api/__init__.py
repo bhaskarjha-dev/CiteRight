@@ -1,0 +1,1 @@
+"""CiteRight HTTP retrieval service."""
