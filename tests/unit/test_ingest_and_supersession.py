@@ -96,3 +96,16 @@ async def test_disk_embedding_cache_skips_recompute(tmp_path: Path) -> None:
     assert await embed_clauses_with_cache(clauses, backend, cache) == 1
     assert await embed_clauses_with_cache(clauses, backend, cache) == 0
     assert backend.calls == 1
+
+
+@pytest.mark.anyio
+async def test_fetcher_skips_sebi_body_download(tmp_path: Path) -> None:
+    from citeright.ingest.fetcher import PoliteFetcher
+
+    fetcher = PoliteFetcher(tmp_path / "raw")
+    sebi = await fetcher.fetch_bytes(
+        "https://www.sebi.gov.in/legal/circulars/demo.pdf",
+        skip_body_download=True,
+    )
+    assert sebi.from_cache is True
+    assert not sebi.local_path.exists()
