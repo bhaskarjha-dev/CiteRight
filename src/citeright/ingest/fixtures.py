@@ -26,7 +26,7 @@ def _public_fixture_docs_and_clauses(
     *,
     include_v2_amendments: bool,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[LineageEdge]]:
-    now_iso = datetime(2025, 11, 29, 0, 0, tzinfo=UTC).isoformat()
+    now_iso = datetime(2026, 1, 20, 0, 0, tzinfo=UTC).isoformat()
     docs: list[dict[str, Any]] = []
     clauses: list[dict[str, Any]] = []
     edges: list[LineageEdge] = []
@@ -595,7 +595,7 @@ def build_snapshot_manifest(
     return {
         "schema_version": "1.0.0",
         "snapshot_tag": snapshot_tag,
-        "generated_at": datetime(2025, 11, 29, 0, 0, tzinfo=UTC).isoformat(),
+        "generated_at": datetime(2026, 1, 20, 0, 0, tzinfo=UTC).isoformat(),
         "documents": all_docs,
         "lineage": manifest_lineage,
         "clauses": manifest_clauses,
