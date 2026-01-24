@@ -25,3 +25,15 @@ def test_c3_openapi_initial_search_and_sse_paths(offline_app: FastAPI) -> None:
     assert spec["openapi"].startswith("3.1.")
     for required_path in ("/v1/search", "/healthz", "/readyz", "/sse", "/messages"):
         assert required_path in spec["paths"]
+
+
+def test_initial_30_case_golden_set() -> None:
+    import hashlib
+    from citeright.eval.golden import GOLDEN_DIR, build_golden_datasets
+
+    dev_p, test_p = build_golden_datasets()
+    dev_rows = [json.loads(ln) for ln in dev_p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    test_rows = [json.loads(ln) for ln in test_p.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    assert len(dev_rows) + len(test_rows) >= 30
+    sha = (GOLDEN_DIR / "splits.sha256").read_text(encoding="utf-8")
+    assert hashlib.sha256(test_p.read_bytes()).hexdigest() in sha
