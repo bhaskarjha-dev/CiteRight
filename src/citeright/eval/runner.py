@@ -13,6 +13,7 @@ from typing import Any
 from citeright.auth.oauth import Principal
 from citeright.config import REPO_ROOT, Settings, git_commit_sha
 from citeright.eval.golden import GOLDEN_DIR, build_golden_datasets
+from citeright.eval.probes import run_probe_suite, save_probe_results
 from citeright.eval.stats import bootstrap_ci, paired_bootstrap_delta
 from citeright.ingest.fixtures import load_inmemory_fixture_store
 from citeright.llm import ModelRouter
@@ -241,6 +242,12 @@ async def run_ablation_ladder(*, split: str = "dev", mode: str = "stub") -> dict
     }
 
 
+async def run_indiafinbench_eval(*, split: str = "test", mode: str = "stub") -> dict[str, Any]:
+    """Run Inspect AI evaluation task on cached CC-BY-4.0 IndiaFinBench splits or offline fallback."""
+    from citeright.eval.indiafinbench import evaluate_indiafinbench
+
+    target_split = split if split in {"dev", "test", "all"} else "test"
+    return await evaluate_indiafinbench(split=target_split, mode=mode)
 
 
 def _save_result(suite: str, payload: dict[str, Any]) -> Path:
@@ -253,10 +260,30 @@ def _save_result(suite: str, payload: dict[str, Any]) -> Path:
 
 
 def run_eval_cli(*, suite: str = "answer", split: str = "dev", mode: str = "stub") -> int:
+    """CLI entrypoint for `make eval SUITE=...`."""
+    if suite == "probes":
+        res = asyncio.run(run_probe_suite(min_total=1050, mode=mode))
+        out = save_probe_results(res)
+        print(f"[eval:probes] n={res['n']} leaks={res['leaks']} passed={res['passed']} -> {out}")
+        return 0 if res["passed"] else 1
     if suite == "ablation":
         res = asyncio.run(run_ablation_ladder(split=split, mode=mode))
-        _save_result("ablation", res)
+        out = _save_result("ablation", res)
+        print(f"[eval:ablation] arms={len(res['arms'])} -> {out}")
+        return 0
+    if suite == "indiafinbench":
+        res = asyncio.run(run_indiafinbench_eval(split=split, mode=mode))
+        out = _save_result("indiafinbench", res)
+        print(
+            f"[eval:indiafinbench] split={res.get('split', split)} mode={res['mode']} "
+            f"n={res['n']} recall@5={res.get('recall_at_5', {}).get('mean')} -> {out}"
+        )
         return 0
     res = asyncio.run(run_answer_eval(split=split, mode=mode))
-    _save_result("answer", res)
+    out = _save_result("answer", res)
+    print(
+        f"[eval:answer] split={split} mode={mode} n={res['n']} "
+        f"recall@5={res['metrics']['recall_at_5']['mean']} "
+        f"faithfulness={res['metrics']['faithfulness']['mean']} -> {out}"
+    )
     return 0
