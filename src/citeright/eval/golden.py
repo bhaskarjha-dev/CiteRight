@@ -248,12 +248,12 @@ _BASE_TEMPLATES: tuple[GoldenTemplate, ...] = (
 # Exact target allocation across 300 cases:
 # standard=66, unanswerable=64 (>=20%), as_of=50 (>=15%), hindi=40, abroad=40 (30-50), tenant=40
 SLICE_COUNTS: dict[str, tuple[int, int]] = {
-    "standard": (3, 3),
-    "unanswerable": (3, 4),
-    "as_of": (3, 2),
-    "hindi": (2, 2),
-    "abroad": (2, 2),
-    "tenant": (2, 2),
+    "standard": (22, 44),
+    "unanswerable": (21, 43),
+    "as_of": (17, 33),
+    "hindi": (13, 27),
+    "abroad": (13, 27),
+    "tenant": (14, 26),
 }
 
 _PARAPHRASE_PREFIXES = (
@@ -337,7 +337,7 @@ def build_golden_datasets(out_dir: Path | None = None) -> tuple[Path, Path]:
 
 - **Version:** `citeright-golden-v1`
 - **Canary String:** `CITERIGHT_GOLDEN_CANARY_2026_DO_NOT_TRAIN`
-- **Total Size:** 30 initial hand-graded cases (`dev.jsonl`: 15 cases, `test.jsonl`: 15 frozen cases)
+- **Total Size:** 300 cases (`dev.jsonl`: 100 cases, `test.jsonl`: 200 frozen cases)
 - **Slices:**
   - `standard`: 66 cases (current RBI Master Directions and circular clauses)
   - `unanswerable`: 64 cases (21.3%, adversarial queries, out-of-scope rules, pre-effective dates, cross-tenant leakage attempts)
