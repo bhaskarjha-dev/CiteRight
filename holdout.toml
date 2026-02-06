@@ -1,0 +1,39 @@
+# CI gate configuration for CiteRight evaluations, latency, cost, and tenant isolation.
+schema_version = "1.0.0"
+suite_owner = "citeright"
+price_table = "configs/prices.yaml"
+model_config = "configs/models.yaml"
+
+[thresholds]
+recall_at_5_min = 0.85
+faithfulness_min = 0.90
+judge_kappa_min = 0.70
+judge_kappa_ci_low_min = 0.60
+p95_latency_seconds_max = 2.5
+mean_cost_inr_max = 0.50
+cross_tenant_leaks_max = 0
+probe_count_min = 1000
+annexure_tables_verified_min = 30
+cloud_billing_delta_pct_max = 15.0
+
+[golden_set]
+total_min = 300
+dev_min = 100
+test_min = 200
+unanswerable_ratio_min = 0.20
+as_of_ratio_min = 0.15
+abroad_slice_min = 30
+abroad_slice_max = 50
+required_slices = ["standard", "unanswerable", "as_of", "hindi", "abroad", "tenant"]
+
+[ablation]
+require_negative_row_kept = true
+required_arms = [
+  "lexical_ts_rank_cd",
+  "lexical_pg_textsearch",
+  "dense",
+  "hybrid_rrf",
+  "hybrid_rerank",
+  "hybrid_rerank_contextual",
+  "long_context_baseline"
+]
