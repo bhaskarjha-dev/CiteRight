@@ -1,0 +1,27 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_dev_only_password
+      POSTGRES_DB: citeright
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d citeright"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  citeright:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: "8000"
+      DATABASE_URL: "postgresql://citeright_app:citeright_app@postgres:5432/citeright"
+      DATABASE_ADMIN_URL: "postgresql://postgres:postgres_dev_only_password@postgres:5432/citeright"
+      CITERIGHT_MCP_TRANSPORT: "sse"
+    ports:
+      - "8000:8000"
