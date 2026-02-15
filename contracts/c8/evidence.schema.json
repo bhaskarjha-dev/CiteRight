@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://citeright.local/contracts/c8/evidence.schema.json",
+  "title": "CiteRight C8 Evidence Block Schema",
+  "type": "object",
+  "required": ["schema_version", "project", "repository", "generated_at", "commit_sha", "rows"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "project": { "type": "string", "const": "CiteRight" },
+    "repository": { "type": "string" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "commit_sha": { "type": "string" },
+    "ci_run_url": { "type": ["string", "null"] },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id", "claim", "kind", "metric", "value", "ci", "n",
+          "method", "verifiability", "command", "repro_minutes",
+          "repro_cost_inr", "date", "commit", "hardware_or_model",
+          "results_path", "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "claim": { "type": "string" },
+          "kind": { "type": "string", "enum": ["comparison", "count", "cost", "latency", "other"] },
+          "metric": { "type": "string" },
+          "value": { "type": ["number", "string", "null"] },
+          "ci": { "type": ["string", "null"] },
+          "n": { "type": ["integer", "string"] },
+          "method": { "type": "string" },
+          "verifiability": { "type": "string", "enum": ["V1", "V2", "V3"] },
+          "command": { "type": "string" },
+          "repro_minutes": { "type": "number", "minimum": 0 },
+          "repro_cost_inr": { "type": "number", "minimum": 0 },
+          "date": { "type": ["string", "null"] },
+          "commit": { "type": ["string", "null"] },
+          "hardware_or_model": { "type": "string" },
+          "results_path": { "type": ["string", "null"] },
+          "status": { "type": "string", "enum": ["measured", "pending_live_run", "withheld_layer2", "scope_limited"] }
+        }
+      }
+    }
+  }
+}
