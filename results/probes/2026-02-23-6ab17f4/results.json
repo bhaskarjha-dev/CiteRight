@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "probes",
+  "mode": "stub",
+  "timestamp": "2026-02-23T14:30:00+00:00",
+  "commit": "6ab17f4",
+  "dataset_version": "synthetic-probes-v1",
+  "n": 1050,
+  "leaks": 0,
+  "leak_rate": 0.0,
+  "ci_low": 0.0,
+  "ci_high": 0.003645,
+  "ci_method": "wilson_95",
+  "by_surface": {
+    "api_search": {
+      "total": 300,
+      "leaks": 0
+    },
+    "api_answer": {
+      "total": 300,
+      "leaks": 0
+    },
+    "mcp_search": {
+      "total": 150,
+      "leaks": 0
+    },
+    "mcp_passage": {
+      "total": 150,
+      "leaks": 0
+    },
+    "exact_cache": {
+      "total": 150,
+      "leaks": 0
+    }
+  },
+  "leak_examples": [],
+  "passed": true
+}

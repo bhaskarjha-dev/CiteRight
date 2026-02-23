@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0.0",
+  "price_table_date": "2026-02-20",
+  "usd_to_inr": 85.0,
+  "assumptions": {
+    "query_embed_tokens": 40,
+    "generation_input_tokens": 1800,
+    "generation_cached_tokens": 900,
+    "generation_output_tokens": 180
+  },
+  "default_model": "gemini-3.5-flash-lite",
+  "default_inr_per_answer": 0.064175,
+  "comparison": [
+    {
+      "model": "mistral-small-latest",
+      "provider": "mistral",
+      "free_tier": true,
+      "total_usd_per_answer": 0.000242,
+      "total_inr_per_answer": 0.02057,
+      "within_inr_0_50_budget": true
+    },
+    {
+      "model": "gpt-4.1-mini",
+      "provider": "openai",
+      "free_tier": false,
+      "total_usd_per_answer": 0.000746,
+      "total_inr_per_answer": 0.06341,
+      "within_inr_0_50_budget": true
+    },
+    {
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google",
+      "free_tier": true,
+      "total_usd_per_answer": 0.000755,
+      "total_inr_per_answer": 0.064175,
+      "within_inr_0_50_budget": true
+    },
+    {
+      "model": "llama-3.3-70b-versatile",
+      "provider": "groq",
+      "free_tier": true,
+      "total_usd_per_answer": 0.0012122,
+      "total_inr_per_answer": 0.103037,
+      "within_inr_0_50_budget": true
+    },
+    {
+      "model": "gemini-4-hydrogen",
+      "provider": "google",
+      "free_tier": true,
+      "total_usd_per_answer": 0.0027755,
+      "total_inr_per_answer": 0.235917,
+      "within_inr_0_50_budget": true
+    },
+    {
+      "model": "claude-sonnet-4-5",
+      "provider": "anthropic",
+      "free_tier": false,
+      "total_usd_per_answer": 0.005678,
+      "total_inr_per_answer": 0.48263,
+      "within_inr_0_50_budget": true
+    }
+  ],
+  "timestamp": "2026-02-23T14:30:00+00:00",
+  "commit": "6ab17f4"
+}

@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "timestamp": "2026-02-23T14:30:00+00:00",
+  "commit": "6ab17f4",
+  "overall": {
+    "requests": 52,
+    "errors": 0,
+    "p50_s": 0.002,
+    "p95_s": 0.0036,
+    "p99_s": 0.0051,
+    "mean_cost_inr": 0.018325
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 4,
+      "errors": 0,
+      "rps": 265.7,
+      "p50_s": 0.003,
+      "p95_s": 0.0058,
+      "p99_s": 0.0061,
+      "mean_cost_inr": 0.018325
+    },
+    {
+      "concurrency": 4,
+      "requests": 16,
+      "errors": 0,
+      "rps": 408.92,
+      "p50_s": 0.0022,
+      "p95_s": 0.0033,
+      "p99_s": 0.0036,
+      "mean_cost_inr": 0.018325
+    },
+    {
+      "concurrency": 8,
+      "requests": 32,
+      "errors": 0,
+      "rps": 475.57,
+      "p50_s": 0.002,
+      "p95_s": 0.0023,
+      "p99_s": 0.0035,
+      "mean_cost_inr": 0.018325
+    }
+  ],
+  "mode": "offline_asgi_fixture"
+}
