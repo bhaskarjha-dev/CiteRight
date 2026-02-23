@@ -7,14 +7,13 @@ Temporal and permission-aware retrieval-augmented generation (RAG) service and s
 <!-- EVIDENCE_TABLE_START -->
 | Claim | Metric | Value [CI] | n | Status | Command | Results |
 |---|---|---|---:|---|---|---|
-| Cross-tenant isolation across API, stateless /mcp, and exact-match cache | `cross_tenant_leaks [95% Wilson CI]` | 0 / 1050 [0.0000, 0.0036] | 1050 | `measured` | `make eval SUITE=probes` | `results/probes/2026-11-28-7f93973/results.json` |
-| Retrieval quality across standard, asOf, Hindi, abroad, and tenant slices | `recall@5 [95% CI]` | 1.0 [1.0000, 1.0000] | 200 | `pending_live_run` | `make eval SUITE=answer SPLIT=test` | `results/answer/2026-11-28-7f93973/results.json` |
-| Groundedness and citation fidelity on golden set | `faithfulness [95% CI]` | 1.0 [1.0000, 1.0000] | 200 | `pending_live_run` | `make eval SUITE=answer SPLIT=test` | `results/answer/2026-11-28-7f93973/results.json` |
-| Baseline ablation ladder including negative long-context comparison | `best_arm recall@5 [95% CI]` | lexical_ts_rank_cd: 1.0000 [1.0000, 1.0000] | 157 | `pending_live_run` | `make eval SUITE=ablation` | `results/ablation/2026-11-28-7f93973/results.json` |
-| IndiaFinBench public Indian financial regulation accuracy | `accuracy [95% CI]` | 0.4969 [0.4414, 0.5494] | 324 | `pending_live_run` | `make eval SUITE=indiafinbench` | `results/indiafinbench/2026-11-28-7f93973/results.json` |
+| Cross-tenant isolation across API, stateless /mcp, and exact-match cache | `cross_tenant_leaks [95% Wilson CI]` | 0 / 1050 [0.0000, 0.0036] | 1050 | `measured` | `make eval SUITE=probes` | `results/probes/2026-02-23-6ab17f4/results.json` |
+| Retrieval quality across standard, asOf, Hindi, abroad, and tenant slices | `recall@5 [95% CI]` | 1.0 [1.0000, 1.0000] | 200 | `pending_live_run` | `make eval SUITE=answer SPLIT=test` | `results/answer/2026-02-23-6ab17f4/results.json` |
+| Groundedness and citation fidelity on golden set | `faithfulness [95% CI]` | 1.0 [1.0000, 1.0000] | 200 | `pending_live_run` | `make eval SUITE=answer SPLIT=test` | `results/answer/2026-02-23-6ab17f4/results.json` |
+| Baseline ablation ladder including negative long-context comparison | `best_arm recall@5 [95% CI]` | lexical_ts_rank_cd: 1.0000 [1.0000, 1.0000] | 157 | `pending_live_run` | `make eval SUITE=ablation` | `results/ablation/2026-02-23-6ab17f4/results.json` |
 | Docling PDF annexure table parsing structural audit | `verified_tables` | 0 / 0 | 0 | `scope_limited` | `make data` | `docs/table-audit.md` |
-| List-price cost per answer at default model alias | `mean INR / answer` | 0.0642 | 6 | `measured` | `make cost` | `results/cost/2026-11-28-7f93973/results.json` |
-| Warm p95 latency across 1, 4, and 8 concurrent async callers | `p95 seconds` | 0.0036 | 52 | `scope_limited` | `make bench` | `results/bench/2026-11-28-7f93973/results.json` |
+| List-price cost per answer at default model alias | `mean INR / answer` | 0.0642 | 6 | `measured` | `make cost` | `results/cost/2026-02-23-6ab17f4/results.json` |
+| Warm p95 latency across 1, 4, and 8 concurrent async callers | `p95 seconds` | 0.0036 | 52 | `scope_limited` | `make bench` | `results/bench/2026-02-23-6ab17f4/results.json` |
 | Compliance second-rater inter-annotator agreement | `Cohen kappa [95% CI]` | - | 0 | `withheld_layer2` | `make test` | - |
 <!-- EVIDENCE_TABLE_END -->
 
