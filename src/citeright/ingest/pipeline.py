@@ -15,7 +15,7 @@ import httpx
 import yaml
 
 from citeright.config import REPO_ROOT
-from citeright.ingest.fetcher import NonPdfResponseError, PoliteFetcher
+from citeright.ingest.fetcher import BlockedByAntiBotError, NonPdfResponseError, PoliteFetcher
 from citeright.ingest.fixtures import write_c1_fixtures
 from citeright.ingest.parser import (
     ParsedDocumentResult,
@@ -195,7 +195,7 @@ async def run_live_portal_discovery(
         )
         html = await asyncio.to_thread(lambda: index_art.local_path.read_text(encoding="utf-8", errors="ignore"))
         discovered = _RBI_PDF_LINK_RE.findall(html)[:max_rbi_pdfs]
-    except httpx.HTTPError as exc:
+    except (BlockedByAntiBotError, httpx.HTTPError) as exc:
         blocked_notes.append(f"Index fetch blocked or failed: {exc}")
         discovered = []
 
@@ -210,6 +210,9 @@ async def run_live_portal_discovery(
         pdf_name = f"{doc_id}.pdf"
         try:
             art = await fetcher.fetch_bytes(pdf_url, filename=pdf_name, expect_pdf=True)
+        except BlockedByAntiBotError as exc:
+            blocked_notes.append(str(exc))
+            break
         except (NonPdfResponseError, httpx.HTTPError) as exc:
             blocked_notes.append(str(exc))
             continue

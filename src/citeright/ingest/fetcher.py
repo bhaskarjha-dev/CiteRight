@@ -11,11 +11,32 @@ from pathlib import Path
 import httpx
 
 
+class BlockedByAntiBotError(RuntimeError):
+    """Raised when an upstream host serves a CAPTCHA or anti-bot HTML interstitial."""
+
+
 class NonPdfResponseError(RuntimeError):
     """Raised when a URL expected to deliver a PDF returns non-PDF bytes."""
 
 
+_ANTI_BOT_MARKERS: tuple[bytes, ...] = (
+    b"captcha_audio",
+    b"/tspd/",
+    b"human visitor",
+    b"g-recaptcha",
+    b"hcaptcha",
+    b"cf-turnstile",
+    b"altcha",
+)
 
+
+def detect_anti_bot_challenge(data: bytes) -> str | None:
+    """Return matched marker if payload contains a CAPTCHA or anti-bot challenge."""
+    sample = data[:32768].lower()
+    for marker in _ANTI_BOT_MARKERS:
+        if marker in sample:
+            return marker.decode("ascii", errors="ignore")
+    return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,14 +109,20 @@ class PoliteFetcher:
 
         if dest.exists():
             existing = dest.read_bytes()
-            digest = hashlib.sha256(existing).hexdigest()
-            return FetchedArtifact(
-                url=url,
-                local_path=dest,
-                sha256=digest,
-                content_type="application/pdf" if dest.suffix.lower() == ".pdf" else "text/html",
-                from_cache=True,
-            )
+            if wants_pdf and not existing.lstrip().startswith(b"%PDF-"):
+                marker = detect_anti_bot_challenge(existing)
+                dest.unlink(missing_ok=True)
+                if marker is not None:
+                    raise BlockedByAntiBotError(f"Cached response for {url} contained anti-bot marker ({marker}).")
+            else:
+                digest = hashlib.sha256(existing).hexdigest()
+                return FetchedArtifact(
+                    url=url,
+                    local_path=dest,
+                    sha256=digest,
+                    content_type="application/pdf" if dest.suffix.lower() == ".pdf" else "text/html",
+                    from_cache=True,
+                )
 
         parsed_host = httpx.URL(url).host
         await self._throttle(parsed_host)
@@ -107,6 +134,11 @@ class PoliteFetcher:
             data = resp.content
             ctype = resp.headers.get("content-type", "application/octet-stream")
 
+        marker = detect_anti_bot_challenge(data)
+        if marker is not None:
+            raise BlockedByAntiBotError(
+                f"Target host '{parsed_host}' gated {url} behind an anti-bot/CAPTCHA challenge ({marker})."
+            )
         if wants_pdf and not data.lstrip().startswith(b"%PDF-"):
             raise NonPdfResponseError(f"Expected PDF bytes from {url}, got content-type {ctype!r}.")
 
