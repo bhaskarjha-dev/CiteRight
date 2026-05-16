@@ -4,7 +4,14 @@
 Public circulars, Master Directions, and Master Circulars sourced from https://www.rbi.org.in are governed by the RBI website terms and Copyright Notice. CiteRight fetches public documents at runtime via `make data` for local indexing, stores manifests and SHA-256 checksums in git without bulk PDF redistribution, and includes `"not legal advice, verify at source"` alongside canonical source URLs in every answer.
 
 ## Securities and Exchange Board of India (SEBI)
-Public circulars indexed from https://www.sebi.gov.in are subject to SEBI reuse and redistribution restrictions. Until explicit written reproduction permission is obtained, CiteRight operates in **citation-only link mode** for SEBI records: manifests and indexes store deterministic identifiers, official metadata, effective dates, and canonical `source_url` links, and responses return link-only citations rather than redistributing SEBI circular body text.
+Public circulars indexed from https://www.sebi.gov.in are subject to SEBI reuse and redistribution restrictions. Until explicit written reproduction permission is obtained, CiteRight operates in **citation-only link mode** for SEBI records: manifests and indexes store deterministic identifiers, official metadata, effective dates, and canonical `source_url` links, and API/MCP responses return link-only citations rather than redistributing SEBI circular body text.
 
 ## International Regulator Slice
 Public regulatory excerpts from FCA (UK), MAS (Singapore), and SEC (US) are included solely as small evaluation/reference fixtures under their respective open public-sector copyright licences, with source URLs preserved.
+
+## Public Evaluation Benchmarks
+- **IndiaFinBench (`Rajveer-code/IndiaFinBench`, `arxiv:2604.19298`):** Used for regulatory evaluation under its `CC-BY-4.0` licence (`dev` 82 items, `test` 324 items). Datasets are cached locally outside git and credited to the original authors.
+- **BFSI-Bench (`ground-truth/bfsi-bench`, `CC-BY-4.0`):** Unauthenticated Hugging Face dataset API inspection returned HTTP 401; deferred pending authenticated licence and content verification.
+
+## Synthetic Tenant Layer
+All internal policies, control catalogues, role directories, and impact assessments across `tenant_a` through `tenant_e` are 100% synthetic fictional records created for multi-tenant isolation and evaluation testing.

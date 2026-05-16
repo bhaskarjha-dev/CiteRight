@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "dataset": "Rajveer-code/IndiaFinBench",
+  "reference": "arxiv:2604.19298",
+  "license": "CC-BY-4.0",
+  "generated_at": "2026-11-28T04:46:07.334679+00:00",
+  "splits": {
+    "dev": {
+      "count": 82,
+      "sha256": "30f81709316ca80ba08849d307a58773057354d6c50a9be0337bc5320a088958"
+    },
+    "test": {
+      "count": 324,
+      "sha256": "9c0b5cdb7b5604c0cf215884ed17223bbc8c99302a6eb148bc419ba63b69808c"
+    }
+  },
+  "total_count": 406,
+  "by_source": {
+    "SEBI": 338,
+    "RBI": 68
+  },
+  "by_task_type": {
+    "regulatory_interpretation": 174,
+    "contradiction_detection": 62,
+    "numerical_reasoning": 92,
+    "temporal_reasoning": 78
+  },
+  "bfsi_bench_audit": {
+    "dataset": "ground-truth/bfsi-bench",
+    "status": "deferred_unauthenticated_401",
+    "note": "Public datasets-server probe returned HTTP 401 Unauthorized; deferred until gated review."
+  }
+}
