@@ -6,6 +6,7 @@ setup:
 check:
 	uv run ruff check src tests scripts
 	uv run ruff format --check src tests scripts
+	uv run pyrefly check
 	uv run python scripts/check_hygiene.py
 	uv run pytest tests/unit tests/contract -v
 

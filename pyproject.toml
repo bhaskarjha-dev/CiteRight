@@ -44,6 +44,7 @@ citeright = "citeright.cli:main"
 dev = [
     "anyio>=4.6.0",
     "hypothesis>=6.115.0",
+    "pyrefly>=1.0.0",
     "pytest>=8.3.0",
     "pytest-cov>=6.0.0",
     "respx>=0.21.1",
@@ -73,3 +74,7 @@ markers = [
     "db: tests requiring a PostgreSQL 17 instance with pgvector",
     "live: tests requiring live external API keys or network calls",
 ]
+
+[tool.pyrefly]
+project-includes = ["src", "tests"]
+python-version = "3.13"
