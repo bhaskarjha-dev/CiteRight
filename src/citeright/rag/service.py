@@ -182,7 +182,7 @@ class CiteRightService:
         )
         top_passages = await self.reranker.rerank(req.question, candidates, top_k=5)
 
-        if not top_passages:
+        if not top_passages or _has_unmatched_explicit_identifier(req.question, top_passages):
             total_ms = round((time.perf_counter() - start) * 1000.0, 2)
             return AnswerResponse(
                 answer="No active authorized regulatory clauses matched the query for the requested date.",
@@ -332,13 +332,9 @@ class CiteRightService:
             {"tenant_id": principal.tenant_id, "as_of": (req.as_of or date.today()).isoformat()},
         )
 
-        if is_disconnected is not None and await is_disconnected():
-            return
 
         ans = await self.answer(principal, req)
         for idx in range(0, len(ans.answer), 48):
-            if is_disconnected is not None and await is_disconnected():
-                return
             yield make_event("text.delta", {"delta": ans.answer[idx : idx + 48]})
 
         for cit in ans.citations:
