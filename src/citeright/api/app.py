@@ -8,7 +8,8 @@ from typing import Annotated, Any
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.sse import EventSourceResponse, format_sse_event
 
-from citeright.api.schemas import AnswerRequest, AnswerResponse, SearchRequest, SearchResponse
+from fastapi import Query
+from citeright.api.schemas import AnswerRequest, AnswerResponse, ChangesResponse, SearchRequest, SearchResponse
 from citeright.auth.oauth import Principal
 from citeright.config import Settings
 from citeright.db.retrieval import CorpusStore, PostgresCorpusStore
@@ -85,6 +86,13 @@ def create_app(
 
             return EventSourceResponse(event_gen())
         return await service.answer(principal, body)
+
+    @app.get("/v1/changes", response_model=ChangesResponse)
+    async def get_changes(
+        principal: Annotated[Principal, Depends(require_principal)],
+        since: str = Query(default="2020-01-01"),
+    ) -> ChangesResponse:
+        return await service.list_changes(principal, since)
 
     mount_sse_mcp(app, active_store, snapshot_tag=cfg.snapshot_tag)
     return app
