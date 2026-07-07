@@ -332,9 +332,13 @@ class CiteRightService:
             {"tenant_id": principal.tenant_id, "as_of": (req.as_of or date.today()).isoformat()},
         )
 
+        if is_disconnected is not None and await is_disconnected():
+            return
 
         ans = await self.answer(principal, req)
         for idx in range(0, len(ans.answer), 48):
+            if is_disconnected is not None and await is_disconnected():
+                return
             yield make_event("text.delta", {"delta": ans.answer[idx : idx + 48]})
 
         for cit in ans.citations:
