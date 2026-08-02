@@ -1,5 +1,15 @@
-"""Tenant principal context."""
+"""OAuth 2.1 Resource Server verification and Principal resolution."""
 
-from citeright.auth.oauth import Principal
+from citeright.auth.oauth import (
+    AuthError,
+    OAuth21Verifier,
+    Principal,
+    build_protected_resource_metadata,
+)
 
-__all__ = ["Principal"]
+__all__ = [
+    "AuthError",
+    "OAuth21Verifier",
+    "Principal",
+    "build_protected_resource_metadata",
+]
