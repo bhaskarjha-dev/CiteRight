@@ -1,5 +1,5 @@
-"""MCP server on 2024-11-05 HTTP+SSE specification."""
+"""Stateless MCP server package (revision 2026-07-28)."""
 
-from citeright.mcp.server import mount_sse_mcp
+from citeright.mcp.server import create_mcp_server
 
-__all__ = ["mount_sse_mcp"]
+__all__ = ["create_mcp_server"]
