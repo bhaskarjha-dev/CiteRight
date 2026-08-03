@@ -96,7 +96,7 @@ def create_mcp_server(
         if passage is None:
             return {
                 "error": "not_found",
-                "message": f"Passage {passage_id} unavailable.",
+                "message": "Requested passage was not found.",
                 "passage_id": passage_id,
             }
         return passage.model_dump(mode="json")
