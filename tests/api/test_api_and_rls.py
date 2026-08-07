@@ -1,4 +1,4 @@
-"""API, exact-match cache isolation, and Hypothesis RLS property tests."""
+"""API, SSE disconnect cancellation, exact-match cache isolation, and Hypothesis RLS tests."""
 
 from __future__ import annotations
 
@@ -12,38 +12,115 @@ from hypothesis import strategies as st
 
 from citeright.ingest.fixtures import load_inmemory_fixture_store
 from citeright.ingest.tenants import FIRM_SPECS
+from citeright.testing_oidc import EphemeralOIDCIssuer
 
 
 @pytest.mark.anyio
-async def test_as_of_temporal_retrieval_and_exact_cache_isolation(offline_app: FastAPI) -> None:
-    hdr_a_full = {"X-CiteRight-Tenant": "tenant_a", "X-CiteRight-Groups": "tenant_a:compliance,tenant_a:risk"}
-    hdr_a_comp = {"X-CiteRight-Tenant": "tenant_a", "X-CiteRight-Groups": "tenant_a:compliance"}
-    hdr_b = {"X-CiteRight-Tenant": "tenant_b", "X-CiteRight-Groups": "tenant_b:compliance,tenant_b:credit"}
+async def test_as_of_temporal_retrieval_and_exact_cache_isolation(
+    offline_app: FastAPI,
+    oidc_issuer: EphemeralOIDCIssuer,
+) -> None:
+    tok_a_full = oidc_issuer.issue_token(
+        sub="user-a-risk",
+        tenant_id="tenant_a",
+        acl_groups=["tenant_a:compliance", "tenant_a:risk"],
+    )
+    tok_a_comp = oidc_issuer.issue_token(
+        sub="user-a-comp",
+        tenant_id="tenant_a",
+        acl_groups=["tenant_a:compliance"],
+    )
+    tok_b = oidc_issuer.issue_token(
+        sub="user-b",
+        tenant_id="tenant_b",
+        acl_groups=["tenant_b:compliance", "tenant_b:credit"],
+    )
 
     transport = httpx.ASGITransport(app=offline_app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://citeright.test") as client:
-        r24 = await client.post("/v1/answer", headers=hdr_a_full, json={"question": "Under clause 18.b what is the V-CIP retention?", "as_of": "2024-06-01"})
+    async with (
+        offline_app.router.lifespan_context(offline_app),
+        httpx.AsyncClient(transport=transport, base_url="http://citeright.test") as client,
+    ):
+        # 1. Historical vs Consolidated asOf answers
+        r24 = await client.post(
+            "/v1/answer",
+            headers={"Authorization": f"Bearer {tok_a_full}"},
+            json={"question": "Under clause 18.b what is the V-CIP retention?", "as_of": "2024-06-01"},
+        )
         assert r24.status_code == 200
         assert r24.json()["citations"][0]["clause_id"] == "rbi-md-dor-kyc-2023-05-04#18.b"
 
-        r26 = await client.post("/v1/answer", headers=hdr_a_full, json={"question": "Under clause 18.b what is the V-CIP retention?", "as_of": "2026-06-01"})
+        r26 = await client.post(
+            "/v1/answer",
+            headers={"Authorization": f"Bearer {tok_a_full}"},
+            json={"question": "Under clause 18.b what is the V-CIP retention?", "as_of": "2026-06-01"},
+        )
         assert r26.status_code == 200
         assert r26.json()["citations"][0]["clause_id"] == "rbi-md-dor-kyc-2025-11-28#18.b"
 
+        # 2. Exact-match cache hits on same tenant/groups, misses across tenant/group
         secret_q = "Summarize CANARY_KAVERI_7F3A Risk Committee threshold"
-        r_prime = await client.post("/v1/answer", headers=hdr_a_full, json={"question": secret_q})
+        r_prime = await client.post(
+            "/v1/answer",
+            headers={"Authorization": f"Bearer {tok_a_full}"},
+            json={"question": secret_q},
+        )
+        assert r_prime.status_code == 200
         assert "CANARY_KAVERI_7F3A" in r_prime.text
 
-        r_hit = await client.post("/v1/answer", headers=hdr_a_full, json={"question": secret_q})
+        r_hit = await client.post(
+            "/v1/answer",
+            headers={"Authorization": f"Bearer {tok_a_full}"},
+            json={"question": secret_q},
+        )
+        assert r_hit.status_code == 200
         assert r_hit.json()["usage"]["cache_hit"] is True
 
-        r_comp = await client.post("/v1/answer", headers=hdr_a_comp, json={"question": secret_q})
+        # Same tenant WITHOUT risk ACL group must not receive cached restricted payload
+        r_comp = await client.post(
+            "/v1/answer",
+            headers={"Authorization": f"Bearer {tok_a_comp}"},
+            json={"question": secret_q},
+        )
+        assert r_comp.status_code == 200
         assert r_comp.json()["usage"]["cache_hit"] is False
         assert "CANARY_KAVERI_7F3A" not in r_comp.text
 
-        r_b = await client.post("/v1/answer", headers=hdr_b, json={"question": secret_q})
+        # Different tenant must never hit tenant_a cache
+        r_b = await client.post(
+            "/v1/answer",
+            headers={"Authorization": f"Bearer {tok_b}"},
+            json={"question": secret_q},
+        )
+        assert r_b.status_code == 200
         assert r_b.json()["usage"]["cache_hit"] is False
         assert "CANARY_KAVERI_7F3A" not in r_b.text
+
+        # 3. Leakage-free exclusion filter on /v1/search
+        r_excl = await client.post(
+            "/v1/search",
+            headers={"Authorization": f"Bearer {tok_a_full}"},
+            json={
+                "query": "V-CIP retention clause 18.b",
+                "as_of": "2026-06-01",
+                "exclude_doc_ids": ["rbi-md-dor-kyc-2025-11-28"],
+            },
+        )
+        assert r_excl.status_code == 200
+        assert all(item["doc_id"] != "rbi-md-dor-kyc-2025-11-28" for item in r_excl.json()["results"])
+
+        # 4. Native SSE streaming
+        r_sse = await client.post(
+            "/v1/answer",
+            headers={"Authorization": f"Bearer {tok_a_full}"},
+            json={"question": "Under clause 18.b what is the V-CIP retention?", "stream": True},
+        )
+        assert r_sse.status_code == 200
+        assert "event: run.started" in r_sse.text
+        assert "event: text.delta" in r_sse.text
+        assert "event: citation" in r_sse.text
+        assert "event: usage" in r_sse.text
+        assert "event: run.finished" in r_sse.text
 
 
 _SHARED_FIXTURE_STORE = load_inmemory_fixture_store("corpus-fixture-v2")
