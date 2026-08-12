@@ -64,6 +64,7 @@ resource "google_cloud_run_v2_service" "api" {
   name                = "citeright-api-${var.run_id}"
   location            = var.region
   deletion_protection = false
+  iap_enabled         = true
   labels              = local.common_labels
 
   template {
@@ -79,8 +80,8 @@ resource "google_cloud_run_v2_service" "api" {
         container_port = 8080
       }
       env {
-        name  = "CITERIGHT_MCP_TRANSPORT"
-        value = "sse"
+        name  = "CITERIGHT_AUTH_MODE"
+        value = "iap"
       }
       env {
         name  = "OAUTH_AUDIENCE"

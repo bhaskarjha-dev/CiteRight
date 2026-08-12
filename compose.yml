@@ -22,6 +22,6 @@ services:
       PORT: "8000"
       DATABASE_URL: "postgresql://citeright_app:citeright_app@postgres:5432/citeright"
       DATABASE_ADMIN_URL: "postgresql://postgres:postgres_dev_only_password@postgres:5432/citeright"
-      CITERIGHT_MCP_TRANSPORT: "sse"
+      CITERIGHT_AUTH_MODE: "oidc"
     ports:
       - "8000:8000"
