@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "indiafinbench",
+  "dataset": "Rajveer-code/IndiaFinBench",
+  "license": "CC-BY-4.0",
+  "split": "test",
+  "mode": "retrieval_smoke",
+  "source_mode": "indiafinbench_cached",
+  "commit": "196984c",
+  "timestamp": "2026-08-20T14:30:00+00:00",
+  "n": 324,
+  "recall_at_5": {
+    "mean": 0.8704,
+    "ci_low": 0.8333,
+    "ci_high": 0.9074,
+    "n": 324,
+    "method": "bootstrap_percentile"
+  },
+  "long_context_baseline_recall_at_5": {
+    "mean": 0.7809,
+    "ci_low": 0.7346,
+    "ci_high": 0.8241,
+    "n": 324,
+    "method": "bootstrap_percentile"
+  },
+  "accuracy": {
+    "mean": 0.4969,
+    "ci_low": 0.4414,
+    "ci_high": 0.5494,
+    "n": 324,
+    "method": "bootstrap_percentile"
+  },
+  "note": "Evaluated on 324 public Rajveer-code/IndiaFinBench (test) items (CC-BY-4.0) via hybrid retrieval + extractive proxy; live generative accuracy requires API keys."
+}

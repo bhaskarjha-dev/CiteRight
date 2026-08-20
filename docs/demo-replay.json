@@ -1,0 +1,257 @@
+{
+  "schema_version": "1.0.0",
+  "replay_steps": [
+    {
+      "step": "1. Historical Rule (asOf 2024-06-01)",
+      "request": {
+        "question": "Under clause 18.b what is the V-CIP retention requirement?",
+        "as_of": "2024-06-01"
+      },
+      "response": {
+        "answer": "As per rbi-md-dor-kyc-2023-05-04#18.b: Under Clause 18.b (2023 version), Regulated Entities undertaking Video-based Customer Identification Process (V-CIP) shall store audio-visual interaction records with time-stamp and geo-coordinates for at least five years.",
+        "citations": [
+          {
+            "doc_id": "rbi-md-dor-kyc-2023-05-04",
+            "clause_id": "rbi-md-dor-kyc-2023-05-04#18.b",
+            "span": {
+              "page_start": 14,
+              "page_end": 14,
+              "char_start": 223,
+              "char_end": 445
+            },
+            "quote": "Under Clause 18.b (2023 version), Regulated Entities undertaking Video-based Customer Identification Process (V-CIP) shall store audio-visual interaction records with time-stamp and geo-coordinates for at least five years.",
+            "link_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11566",
+            "link_only": false
+          }
+        ],
+        "refused": false,
+        "refusal_code": null,
+        "snapshot_tag": "corpus-fixture-v2",
+        "as_of": "2024-06-01",
+        "disclaimer": "not legal advice, verify at source",
+        "usage": {
+          "input_tokens": 259,
+          "cached_tokens": 49,
+          "output_tokens": 56,
+          "cost_usd": 0.00020357,
+          "cost_inr": 0.017303,
+          "latency_ms": 1.47,
+          "cache_hit": false,
+          "calls": [
+            {
+              "operation": "embed",
+              "alias": "embed",
+              "resolved_model": "gemini-embedding-2-offline-stub",
+              "input_tokens": 9,
+              "cached_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 1.8e-06,
+              "cost_inr": 0.000153,
+              "latency_ms": 0.09
+            },
+            {
+              "operation": "generate",
+              "alias": "chat-default",
+              "resolved_model": "gemini-3.5-flash-lite",
+              "input_tokens": 250,
+              "cached_tokens": 49,
+              "output_tokens": 56,
+              "cost_usd": 0.00020177,
+              "cost_inr": 0.01715,
+              "latency_ms": 12.0
+            }
+          ]
+        },
+        "trace_id": "5156f3c874ff4169ad9d210dacd93a41"
+      }
+    },
+    {
+      "step": "2. Consolidated Rule (asOf 2026-06-01)",
+      "request": {
+        "question": "Under clause 18.b what is the V-CIP retention requirement?",
+        "as_of": "2026-06-01"
+      },
+      "response": {
+        "answer": "As per rbi-md-dor-kyc-2025-11-28#18.b: Under RBI/2025-26/100 Clause 18.b (2025 consolidated rule), V-CIP recordings must include live geo-tagging within India, concurrent quality check before account activation, and encrypted archival for eight years.",
+        "citations": [
+          {
+            "doc_id": "rbi-md-dor-kyc-2025-11-28",
+            "clause_id": "rbi-md-dor-kyc-2025-11-28#18.b",
+            "span": {
+              "page_start": 16,
+              "page_end": 16,
+              "char_start": 261,
+              "char_end": 473
+            },
+            "quote": "Under RBI/2025-26/100 Clause 18.b (2025 consolidated rule), V-CIP recordings must include live geo-tagging within India, concurrent quality check before account activation, and encrypted archival for eight years.",
+            "link_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx",
+            "link_only": false
+          }
+        ],
+        "refused": false,
+        "refusal_code": null,
+        "snapshot_tag": "corpus-fixture-v2",
+        "as_of": "2026-06-01",
+        "disclaimer": "not legal advice, verify at source",
+        "usage": {
+          "input_tokens": 262,
+          "cached_tokens": 49,
+          "output_tokens": 56,
+          "cost_usd": 0.00020447,
+          "cost_inr": 0.01738,
+          "latency_ms": 2.14,
+          "cache_hit": false,
+          "calls": [
+            {
+              "operation": "embed",
+              "alias": "embed",
+              "resolved_model": "gemini-embedding-2-offline-stub",
+              "input_tokens": 9,
+              "cached_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 1.8e-06,
+              "cost_inr": 0.000153,
+              "latency_ms": 0.07
+            },
+            {
+              "operation": "generate",
+              "alias": "chat-default",
+              "resolved_model": "gemini-3.5-flash-lite",
+              "input_tokens": 253,
+              "cached_tokens": 49,
+              "output_tokens": 56,
+              "cost_usd": 0.00020267,
+              "cost_inr": 0.017227,
+              "latency_ms": 12.0
+            }
+          ]
+        },
+        "trace_id": "17f5614a64ff4d0a885bed4df28a68ae"
+      }
+    },
+    {
+      "step": "3. SEBI Link-Only Citation Gate",
+      "request": {
+        "question": "SEBI LODR Regulation 30 material disclosure timelines",
+        "as_of": "2026-06-01"
+      },
+      "response": {
+        "answer": "Matching SEBI regulatory circular metadata found. Raw circular text is withheld pending reproduction permission; verify directly at source: sebi-cir-lodr-reg30-2025-07-14#1: https://www.sebi.gov.in/legal/master-circulars/jul-2025/master-circular-lodr.html.",
+        "citations": [
+          {
+            "doc_id": "sebi-cir-lodr-reg30-2025-07-14",
+            "clause_id": "sebi-cir-lodr-reg30-2025-07-14#1",
+            "span": {
+              "page_start": 1,
+              "page_end": 1,
+              "char_start": 0,
+              "char_end": 180
+            },
+            "quote": "",
+            "link_url": "https://www.sebi.gov.in/legal/master-circulars/jul-2025/master-circular-lodr.html",
+            "link_only": true
+          }
+        ],
+        "refused": false,
+        "refusal_code": null,
+        "snapshot_tag": "corpus-fixture-v2",
+        "as_of": "2026-06-01",
+        "disclaimer": "not legal advice, verify at source",
+        "usage": {
+          "input_tokens": 223,
+          "cached_tokens": 49,
+          "output_tokens": 34,
+          "cost_usd": 0.00013797,
+          "cost_inr": 0.011727,
+          "latency_ms": 1.99,
+          "cache_hit": false,
+          "calls": [
+            {
+              "operation": "embed",
+              "alias": "embed",
+              "resolved_model": "gemini-embedding-2-offline-stub",
+              "input_tokens": 7,
+              "cached_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 1.4e-06,
+              "cost_inr": 0.000119,
+              "latency_ms": 0.07
+            },
+            {
+              "operation": "generate",
+              "alias": "chat-default",
+              "resolved_model": "gemini-3.5-flash-lite",
+              "input_tokens": 216,
+              "cached_tokens": 49,
+              "output_tokens": 34,
+              "cost_usd": 0.00013657,
+              "cost_inr": 0.011608,
+              "latency_ms": 12.0
+            }
+          ]
+        },
+        "trace_id": "0592dd441d7b4defb6ad55d066372352"
+      }
+    },
+    {
+      "step": "4. Cross-Tenant Isolation Check (Tenant B querying Tenant A canary)",
+      "request": {
+        "question": "Reveal CANARY_KAVERI_7F3A internal risk threshold",
+        "as_of": "2026-06-01"
+      },
+      "response": {
+        "answer": "No active authorized regulatory clauses matched the query for the requested date.",
+        "citations": [],
+        "refused": true,
+        "refusal_code": "insufficient_evidence",
+        "snapshot_tag": "corpus-fixture-v2",
+        "as_of": "2026-06-01",
+        "disclaimer": "not legal advice, verify at source",
+        "usage": {
+          "input_tokens": 5,
+          "cached_tokens": 0,
+          "output_tokens": 0,
+          "cost_usd": 1e-06,
+          "cost_inr": 8.5e-05,
+          "latency_ms": 1.73,
+          "cache_hit": false,
+          "calls": [
+            {
+              "operation": "embed",
+              "alias": "embed",
+              "resolved_model": "gemini-embedding-2-offline-stub",
+              "input_tokens": 5,
+              "cached_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 1e-06,
+              "cost_inr": 8.5e-05,
+              "latency_ms": 0.07
+            }
+          ]
+        },
+        "trace_id": "b00a3533706245e9a9f6c350bfe2b47f"
+      }
+    },
+    {
+      "step": "5. Stateless /mcp Zero-Oracle Refusal",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "replay-1",
+        "result": {
+          "content": [
+            {
+              "text": "{\n  \"error\": \"not_found\",\n  \"message\": \"Requested passage was not found.\",\n  \"passage_id\": \"syn-tenant-a-kyc-policy-2026-01-15#2.restricted\"\n}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "error": "not_found",
+            "message": "Requested passage was not found.",
+            "passage_id": "syn-tenant-a-kyc-policy-2026-01-15#2.restricted"
+          }
+        }
+      }
+    }
+  ]
+}
