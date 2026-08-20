@@ -21,7 +21,7 @@ CiteRight is a temporal and permission-aware retrieval-augmented generation (RAG
 
 4. **Service Surfaces and OAuth 2.1 Resource Server (`src/citeright/api/`, `auth/`, `mcp/`)**
    - FastAPI OpenAPI 3.1 service exposing `POST /v1/search`, `POST /v1/answer` (JSON and native SSE streaming with client-disconnect task cancellation), `GET /v1/changes`, `/healthz`, `/readyz`, and RFC 9728 metadata at `/.well-known/oauth-protected-resource`.
-   - HTTP+SSE MCP server (`/sse` and `/messages`, 2024-11-05 specification) with per-session state exposing strictly two tools (`search_circulars`, `get_passage`), returning identical `not_found` payloads for missing and unauthorized passages.
+   - Stateless Streamable HTTP MCP server at `/mcp` (`mcp >= 2.3.0`, 2026-07-28 revision, JSON responses enabled, session IDs and DCR disabled) exposing strictly two tools (`search_circulars`, `get_passage`), returning identical `not_found` payloads for missing and unauthorized passages.
 
 ## Request Sequence
 
