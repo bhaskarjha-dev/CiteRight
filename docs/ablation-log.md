@@ -1,6 +1,6 @@
 # Ablation Log
 
-Latest run mode: `stub` | Split: `test` | Timestamp: `2026-02-23T14:30:00+00:00`
+Latest run mode: `stub` | Split: `test` | Timestamp: `2026-08-20T14:30:00+00:00`
 
 | Arm | Recall@5 | 95% CI | Delta vs hybrid_rrf | Delta 95% CI | n |
 |---|---:|---|---:|---|---:|
