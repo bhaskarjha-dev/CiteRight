@@ -11,6 +11,16 @@ repos:
         entry: uv run ruff format --check src tests scripts
         language: system
         pass_filenames: false
+      - id: pyrefly
+        name: pyrefly type check
+        entry: uv run pyrefly check
+        language: system
+        pass_filenames: false
+      - id: uv-lock-check
+        name: uv lock check
+        entry: uv lock --check
+        language: system
+        pass_filenames: false
       - id: hygiene-guard
         name: repo hygiene and binary size guard
         entry: uv run python scripts/check_hygiene.py
@@ -19,5 +29,10 @@ repos:
       - id: gitleaks
         name: gitleaks secret scan
         entry: gitleaks protect --staged --redact
+        language: system
+        pass_filenames: false
+      - id: zizmor
+        name: zizmor workflow audit
+        entry: zizmor .github/workflows
         language: system
         pass_filenames: false
