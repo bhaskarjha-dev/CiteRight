@@ -1,41 +1,48 @@
 [project]
 name = "citeright"
 version = "0.1.0"
-description = "Temporal and permission-aware RAG service and MCP server over Indian financial regulation"
+description = "Temporal and permission-aware RAG service and stateless MCP server over Indian financial regulation"
 readme = "README.md"
 requires-python = ">=3.13,<3.15"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Bhaskar Jha" }]
 dependencies = [
-    "anthropic>=0.40.0",
-    "fastapi>=0.115.0",
-    "google-genai>=1.0.0",
-    "httpx>=0.28.0",
-    "jsonschema>=4.23.0",
-    "mcp>=1.2.0",
-    "numpy>=2.1.0",
-    "onnxruntime>=1.20.0",
-    "openai>=1.55.0",
-    "opentelemetry-exporter-otlp-proto-http>=1.28.0",
-    "opentelemetry-instrumentation-fastapi>=0.49b0",
-    "opentelemetry-sdk>=1.28.0",
-    "pgvector>=0.3.6",
-    "psycopg[binary,pool]>=3.2.0",
-    "pydantic>=2.10.0",
-    "pyjwt[crypto]>=2.10.0",
+    "anthropic>=2.14.0",
+    "fastapi>=0.135.0",
+    "google-genai>=3.6.1",
+    "httpx>=0.29.0",
+    "jsonschema>=4.26.0",
+    "mcp>=2.3.0",
+    "numpy>=2.2.0",
+    "onnxruntime>=1.32.0",
+    "openai>=3.60.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.45.2",
+    "opentelemetry-instrumentation-fastapi>=0.60b0",
+    "opentelemetry-sdk>=1.45.2",
+    "opentelemetry-util-genai>=1.3b0",
+    "pgvector>=0.5.1",
+    "psycopg[binary,pool]>=3.3.0",
+    "pydantic>=2.12.0",
+    "pyjwt[crypto]>=2.15.1",
     "pyyaml>=6.0.2",
-    "scipy>=1.14.0",
-    "statsmodels>=0.14.0",
-    "tokenizers>=0.20.0",
-    "uvicorn[standard]>=0.32.0",
+    "scipy>=1.18.1",
+    "statsmodels>=0.15.0",
+    "tokenizers>=0.21.0",
+    "uvicorn[standard]>=0.54.0",
 ]
 
 [project.optional-dependencies]
 ingest = [
-    "beautifulsoup4>=4.12.3",
-    "docling>=2.10.0",
+    "beautifulsoup4>=4.13.0",
+    "docling>=2.154.0",
     "lxml>=5.3.0",
-    "pypdf>=5.1.0",
+    "pypdf>=5.4.0",
+]
+eval = [
+    "inspect-ai>=0.3.292",
+]
+rerank-hf = [
+    "transformers>=5.24.1",
 ]
 
 [project.scripts]
@@ -43,17 +50,17 @@ citeright = "citeright.cli:main"
 
 [dependency-groups]
 dev = [
-    "anyio>=4.6.0",
-    "hypothesis>=6.115.0",
-    "pyrefly>=1.0.0",
-    "pytest>=8.3.0",
-    "pytest-cov>=6.0.0",
-    "respx>=0.21.1",
-    "ruff>=0.8.0",
+    "anyio>=4.16.0",
+    "hypothesis>=6.170.22",
+    "pyrefly>=1.5.0",
+    "pytest>=9.0.0",
+    "pytest-cov>=6.1.0",
+    "respx>=0.22.0",
+    "ruff>=0.17.6",
 ]
 
 [build-system]
-requires = ["uv_build>=0.5.0,<0.10.0"]
+requires = ["uv_build>=0.9.0,<0.10.0"]
 build-backend = "uv_build"
 
 [tool.ruff]
@@ -68,14 +75,14 @@ ignore = ["S101", "S106", "S603", "S608", "E501"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S105", "S106", "S108"]
 
+[tool.pyrefly]
+project-includes = ["src", "tests"]
+python-version = "3.13"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra -q"
 markers = [
-    "db: tests requiring a PostgreSQL 17 instance with pgvector",
+    "db: tests requiring a PostgreSQL 17+ instance with pgvector",
     "live: tests requiring live external API keys or network calls",
 ]
-
-[tool.pyrefly]
-project-includes = ["src", "tests"]
-python-version = "3.13"
