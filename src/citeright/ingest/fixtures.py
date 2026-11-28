@@ -1005,38 +1005,24 @@ def load_inmemory_snapshot_store(
             )
 
     if use_local_embed:
+        from citeright.ingest.loader import hydrate_vectors_from_cache
         from citeright.llm import get_local_onnx_embedder
 
-        emb = get_local_onnx_embedder()
-        if emb is not None:
+        if get_local_onnx_embedder() is not None:
             raw_cache_path = REPO_ROOT / "data/cache/embeddings/multilingual_e5_base_raw.jsonl"
             ctx_cache_path = REPO_ROOT / "data/cache/embeddings/multilingual_e5_base_ctx.jsonl"
-            raw_cache_path.parent.mkdir(parents=True, exist_ok=True)
             for attr, cache_file, fn in (
                 ("embedding", raw_cache_path, lambda rec: rec.text),
                 ("contextual_embedding", ctx_cache_path, contextualize_clause_text),
             ):
-                cached: dict[str, list[float]] = {}
-                if cache_file.exists():
-                    for ln in cache_file.read_text(encoding="utf-8").splitlines():
-                        if ln.strip():
-                            obj = json.loads(ln)
-                            cached[str(obj["sha"])] = list(obj["vec"])
-                missing: list[tuple[str, str, InMemoryClauseRecord]] = []
-                for rec in clause_records:
-                    txt = fn(rec)
-                    sha = hashlib.sha256(txt.encode("utf-8")).hexdigest()
-                    if sha in cached:
-                        setattr(rec, attr, cached[sha])
-                    else:
-                        missing.append((sha, txt, rec))
-                if missing:
-                    vecs = emb.embed_batch([m[1] for m in missing], is_query=False)
-                    with cache_file.open("a", encoding="utf-8") as cf:
-                        for (sha, _, rec), vec in zip(missing, vecs, strict=True):
-                            setattr(rec, attr, vec)
-                            cached[sha] = vec
-                            cf.write(json.dumps({"sha": sha, "vec": [round(x, 6) for x in vec]}) + "\n")
+                vecs = hydrate_vectors_from_cache(
+                    [fn(rec) for rec in clause_records],
+                    cache_file,
+                    embed_missing=True,
+                )
+                for rec, vec in zip(clause_records, vecs, strict=True):
+                    if vec is not None:
+                        setattr(rec, attr, vec)
 
     lineage_records = [
         InMemoryLineageRecord(

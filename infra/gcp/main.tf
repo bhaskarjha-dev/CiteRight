@@ -84,18 +84,49 @@ resource "google_cloud_run_v2_service" "api" {
       max_instance_count = 3
     }
 
+    volumes {
+      name = "cloudsql"
+      cloud_sql_instance {
+        instances = [google_sql_database_instance.pg17.connection_name]
+      }
+    }
+
     containers {
       image = var.container_image
       ports {
         container_port = 8080
+      }
+      volume_mounts {
+        name       = "cloudsql"
+        mount_path = "/cloudsql"
       }
       env {
         name  = "CITERIGHT_AUTH_MODE"
         value = "iap"
       }
       env {
+        name  = "OAUTH_ISSUER"
+        value = var.oauth_issuer
+      }
+      env {
         name  = "OAUTH_AUDIENCE"
         value = var.iap_audience
+      }
+      env {
+        name  = "CITERIGHT_SNAPSHOT_TAG"
+        value = var.snapshot_tag
+      }
+      env {
+        name  = "CITERIGHT_RERANK_BACKEND"
+        value = "lexical"
+      }
+      env {
+        name  = "CITERIGHT_ALLOWED_HOSTS"
+        value = "*.run.app"
+      }
+      env {
+        name  = "DATABASE_URL"
+        value = "postgresql://citeright_app:${var.db_app_password}@/citeright?host=/cloudsql/${google_sql_database_instance.pg17.connection_name}"
       }
       env {
         name = "GEMINI_API_KEY"
@@ -117,9 +148,34 @@ resource "google_cloud_run_v2_job" "migrate_seed" {
 
   template {
     template {
+      volumes {
+        name = "cloudsql"
+        cloud_sql_instance {
+          instances = [google_sql_database_instance.pg17.connection_name]
+        }
+      }
+
       containers {
         image   = var.container_image
-        command = ["citeright", "migrate"]
+        command = ["sh", "-c"]
+        args    = ["citeright migrate && citeright seed --manifest contracts/c1/fixtures/corpus-fixture-v2/manifest.json"]
+        volume_mounts {
+          name       = "cloudsql"
+          mount_path = "/cloudsql"
+        }
+        env {
+          name  = "DATABASE_ADMIN_URL"
+          value = "postgresql://postgres@/citeright?host=/cloudsql/${google_sql_database_instance.pg17.connection_name}"
+        }
+        env {
+          name = "PGPASSWORD"
+          value_source {
+            secret_key_ref {
+              secret  = google_secret_manager_secret.db_password.secret_id
+              version = "latest"
+            }
+          }
+        }
       }
     }
   }

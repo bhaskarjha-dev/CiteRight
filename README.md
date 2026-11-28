@@ -14,7 +14,7 @@ Temporal and permission-aware retrieval-augmented generation (RAG) service and s
 | IndiaFinBench public Indian financial regulation accuracy | `accuracy [95% CI]` | 0.8827 [0.8457, 0.9167] | 324 | `measured` | `make eval SUITE=indiafinbench SPLIT=test MODE=local_gpu` | `results/indiafinbench/2026-11-28-6cb78cd/results.json` |
 | Docling PDF annexure table parsing structural audit | `verified_tables` | 80 / 83 | 83 | `measured` | `make data` | `docs/table-audit.md` |
 | List-price cost per answer at default model alias | `mean INR / answer` | 0.0642 | 7 | `measured` | `make cost` | `results/cost/2026-11-28-6cb78cd/results.json` |
-| Warm p95 latency across 1, 4, and 8 concurrent async callers | `p95 seconds` | 0.0023 | 52 | `scope_limited` | `make bench` | `results/bench/2026-11-28-dee65fe/results.json` |
+| Warm p95 latency across 1, 4, and 8 concurrent async callers | `p95 seconds` | 0.0024 | 52 | `scope_limited` | `make bench` | `results/bench/2026-11-28-2920db8/results.json` |
 | Compliance second-rater inter-annotator agreement | `Cohen kappa [95% CI]` | - | 0 | `withheld_layer2` | `make test` | - |
 <!-- EVIDENCE_TABLE_END -->
 
@@ -67,6 +67,7 @@ uv run python scripts/setup_local_models.py --check   # Check local ONNX/GGUF & 
 - [Engineering Process](docs/PROCESS.md)
 - [Eval-Gated RAG Write-up](docs/writeups/01-eval-gated-rag.md)
 - [Local GPU & ONNX Evaluation Guide](docs/LOCAL_GPU_SETUP.md)
+- [Interactive Demo Replay Viewer](docs/replay.html) ([Walkthrough Script](docs/demo-replay.md))
 - [Evaluation Dataset Card](eval/DATASET_CARD.md)
 - [Decision Records](docs/adr/)
 - [Ablation Log](docs/ablation-log.md)

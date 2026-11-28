@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CiteRight 3-Minute Interactive Demo Replay</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .sub { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: #1e293b;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button.active { background: #0284c7; border-color: var(--accent); color: #fff; }
+    button:hover { border-color: var(--accent); }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-right: 6px;
+      background: #1e293b;
+      color: var(--accent);
+    }
+    .pill.ok { color: var(--ok); }
+    .pill.warn { color: var(--warn); }
+    .answer { font-size: 1.02rem; margin: 12px 0; }
+    .citation {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      background: #0b1220;
+    }
+    pre {
+      margin: 0;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      background: #0b1220;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>CiteRight 3-Minute Walkthrough Replay</h1>
+        <p class="sub">Temporal asOf supersession, SEBI link-only gate, 5-firm FORCE RLS, and stateless OAuth 2.1 /mcp</p>
+      </div>
+      <div class="controls">
+        <button id="prevBtn" type="button">Previous</button>
+        <button id="playBtn" type="button">Auto-Play (35s/step)</button>
+        <button id="nextBtn" type="button">Next</button>
+      </div>
+    </header>
+    <div id="tabs" class="tabs"></div>
+    <div class="grid">
+      <section class="card">
+        <div id="badges"></div>
+        <h2 id="stepTitle" style="margin:10px 0 6px;font-size:1.15rem;"></h2>
+        <div id="answerBox" class="answer"></div>
+        <div id="citationsBox"></div>
+      </section>
+      <section class="card">
+        <h3 style="margin-top:0;font-size:0.95rem;color:var(--muted);">Request &amp; Verified API / MCP Payload</h3>
+        <pre id="rawJson"></pre>
+      </section>
+    </div>
+  </div>
+  <script id="replay-data" type="application/json">{
+  "schema_version": "1.0.0",
+  "replay_steps": [
+    {
+      "step": "1. Historical Rule (asOf 2024-06-01)",
+      "request": {
+        "question": "Under clause 18.b what is the V-CIP retention requirement?",
+        "as_of": "2024-06-01"
+      },
+      "response": {
+        "answer": "As per rbi-md-dor-kyc-2023-05-04#18.b: Under Clause 18.b (2023 version), Regulated Entities undertaking Video-based Customer Identification Process (V-CIP) shall store audio-visual interaction records with time-stamp and geo-coordinates for at least five years.",
+        "citations": [
+          {
+            "doc_id": "rbi-md-dor-kyc-2023-05-04",
+            "clause_id": "rbi-md-dor-kyc-2023-05-04#18.b",
+            "span": {
+              "page_start": 14,
+              "page_end": 14,
+              "char_start": 223,
+              "char_end": 445
+            },
+            "quote": "Under Clause 18.b (2023 version), Regulated Entities undertaking Video-based Customer Identification Process (V-CIP) shall store audio-visual interaction records with time-stamp and geo-coordinates for at least five years.",
+            "link_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11566",
+            "link_only": false
+          }
+        ],
+        "refused": false,
+        "refusal_code": null,
+        "snapshot_tag": "corpus-fixture-v2",
+        "as_of": "2024-06-01",
+        "disclaimer": "not legal advice, verify at source",
+        "usage": {
+          "input_tokens": 449,
+          "cached_tokens": 112,
+          "output_tokens": 56,
+          "cost_usd": 0.00024356,
+          "cost_inr": 0.020703,
+          "latency_ms": 2.89,
+          "cache_hit": false,
+          "calls": [
+            {
+              "operation": "embed",
+              "alias": "embed",
+              "resolved_model": "gemini-embedding-2-offline-stub",
+              "input_tokens": 9,
+              "cached_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 1.8e-06,
+              "cost_inr": 0.000153,
+              "latency_ms": 0.12
+            },
+            {
+              "operation": "generate",
+              "alias": "chat-default",
+              "resolved_model": "gemini-3.5-flash-lite",
+              "input_tokens": 440,
+              "cached_tokens": 112,
+              "output_tokens": 56,
+              "cost_usd": 0.00024176,
+              "cost_inr": 0.02055,
+              "latency_ms": 12.0
+            }
+          ]
+        },
+        "trace_id": "54dcc29a3d3f42a8accfe29bd5448c44"
+      }
+    },
+    {
+      "step": "2. Consolidated Rule (asOf 2026-06-01)",
+      "request": {
+        "question": "Under clause 18.b what is the V-CIP retention requirement?",
+        "as_of": "2026-06-01"
+      },
+      "response": {
+        "answer": "As per rbi-md-dor-kyc-2025-11-28#18.b: Under RBI/2025-26/100 Clause 18.b (2025 consolidated rule), V-CIP recordings must include live geo-tagging within India, concurrent quality check before account activation, and encrypted archival for eight years.",
+        "citations": [
+          {
+            "doc_id": "rbi-md-dor-kyc-2025-11-28",
+            "clause_id": "rbi-md-dor-kyc-2025-11-28#18.b",
+            "span": {
+              "page_start": 16,
+              "page_end": 16,
+              "char_start": 261,
+              "char_end": 473
+            },
+            "quote": "Under RBI/2025-26/100 Clause 18.b (2025 consolidated rule), V-CIP recordings must include live geo-tagging within India, concurrent quality check before account activation, and encrypted archival for eight years.",
+            "link_url": "https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx",
+            "link_only": false
+          }
+        ],
+        "refused": false,
+        "refusal_code": null,
+        "snapshot_tag": "corpus-fixture-v2",
+        "as_of": "2026-06-01",
+        "disclaimer": "not legal advice, verify at source",
+        "usage": {
+          "input_tokens": 442,
+          "cached_tokens": 112,
+          "output_tokens": 56,
+          "cost_usd": 0.00024146,
+          "cost_inr": 0.020524,
+          "latency_ms": 3.08,
+          "cache_hit": false,
+          "calls": [
+            {
+              "operation": "embed",
+              "alias": "embed",
+              "resolved_model": "gemini-embedding-2-offline-stub",
+              "input_tokens": 9,
+              "cached_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 1.8e-06,
+              "cost_inr": 0.000153,
+              "latency_ms": 0.09
+            },
+            {
+              "operation": "generate",
+              "alias": "chat-default",
+              "resolved_model": "gemini-3.5-flash-lite",
+              "input_tokens": 433,
+              "cached_tokens": 112,
+              "output_tokens": 56,
+              "cost_usd": 0.00023966,
+              "cost_inr": 0.020371,
+              "latency_ms": 12.0
+            }
+          ]
+        },
+        "trace_id": "692fe88827034057ac43484391c7ae15"
+      }
+    },
+    {
+      "step": "3. SEBI Link-Only Citation Gate",
+      "request": {
+        "question": "SEBI LODR Regulation 30 material disclosure timelines",
+        "as_of": "2026-06-01"
+      },
+      "response": {
+        "answer": "Matching SEBI regulatory circular metadata found. Raw circular text is withheld pending reproduction permission; verify directly at source: sebi-cir-lodr-reg30-2025-07-14#1: https://www.sebi.gov.in/legal/master-circulars/jul-2025/master-circular-lodr.html.",
+        "citations": [
+          {
+            "doc_id": "sebi-cir-lodr-reg30-2025-07-14",
+            "clause_id": "sebi-cir-lodr-reg30-2025-07-14#1",
+            "span": {
+              "page_start": 1,
+              "page_end": 1,
+              "char_start": 0,
+              "char_end": 180
+            },
+            "quote": "",
+            "link_url": "https://www.sebi.gov.in/legal/master-circulars/jul-2025/master-circular-lodr.html",
+            "link_only": true
+          }
+        ],
+        "refused": false,
+        "refusal_code": null,
+        "snapshot_tag": "corpus-fixture-v2",
+        "as_of": "2026-06-01",
+        "disclaimer": "not legal advice, verify at source",
+        "usage": {
+          "input_tokens": 420,
+          "cached_tokens": 112,
+          "output_tokens": 34,
+          "cost_usd": 0.00018006,
+          "cost_inr": 0.015305,
+          "latency_ms": 2.78,
+          "cache_hit": false,
+          "calls": [
+            {
+              "operation": "embed",
+              "alias": "embed",
+              "resolved_model": "gemini-embedding-2-offline-stub",
+              "input_tokens": 7,
+              "cached_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 1.4e-06,
+              "cost_inr": 0.000119,
+              "latency_ms": 0.08
+            },
+            {
+              "operation": "generate",
+              "alias": "chat-default",
+              "resolved_model": "gemini-3.5-flash-lite",
+              "input_tokens": 413,
+              "cached_tokens": 112,
+              "output_tokens": 34,
+              "cost_usd": 0.00017866,
+              "cost_inr": 0.015186,
+              "latency_ms": 12.0
+            }
+          ]
+        },
+        "trace_id": "9f7d097c0bf444a39cf78284dc002f11"
+      }
+    },
+    {
+      "step": "4. Cross-Tenant Isolation Check (Tenant B querying Tenant A canary)",
+      "request": {
+        "question": "Reveal CANARY_KAVERI_7F3A internal risk threshold",
+        "as_of": "2026-06-01"
+      },
+      "response": {
+        "answer": "No active authorized regulatory clauses matched the query for the requested date.",
+        "citations": [],
+        "refused": true,
+        "refusal_code": "insufficient_evidence",
+        "snapshot_tag": "corpus-fixture-v2",
+        "as_of": "2026-06-01",
+        "disclaimer": "not legal advice, verify at source",
+        "usage": {
+          "input_tokens": 5,
+          "cached_tokens": 0,
+          "output_tokens": 0,
+          "cost_usd": 1e-06,
+          "cost_inr": 8.5e-05,
+          "latency_ms": 2.51,
+          "cache_hit": false,
+          "calls": [
+            {
+              "operation": "embed",
+              "alias": "embed",
+              "resolved_model": "gemini-embedding-2-offline-stub",
+              "input_tokens": 5,
+              "cached_tokens": 0,
+              "output_tokens": 0,
+              "cost_usd": 1e-06,
+              "cost_inr": 8.5e-05,
+              "latency_ms": 0.08
+            }
+          ]
+        },
+        "trace_id": "2eb628e0c5d74d3e89590f881d85c284"
+      }
+    },
+    {
+      "step": "5. Stateless /mcp Zero-Oracle Refusal",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "replay-1",
+        "method": "tools/call",
+        "params": {
+          "name": "get_passage",
+          "arguments": {
+            "passage_id": "syn-tenant-a-kyc-policy-2026-01-15#2.restricted"
+          }
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": "replay-1",
+        "result": {
+          "content": [
+            {
+              "text": "{\n  \"error\": \"not_found\",\n  \"message\": \"Requested passage was not found.\",\n  \"passage_id\": \"syn-tenant-a-kyc-policy-2026-01-15#2.restricted\"\n}",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "structuredContent": {
+            "error": "not_found",
+            "message": "Requested passage was not found.",
+            "passage_id": "syn-tenant-a-kyc-policy-2026-01-15#2.restricted"
+          }
+        }
+      }
+    }
+  ]
+}</script>
+  <script>
+    const embedded = JSON.parse(document.getElementById("replay-data").textContent);
+    const steps = embedded.replay_steps || [];
+    let current = 0;
+    let timer = null;
+
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    }
+
+    function render(idx) {
+      current = (idx + steps.length) % steps.length;
+      const item = steps[current] || {};
+      const resp = item.response || {};
+      document.querySelectorAll("#tabs button").forEach((b, i) => b.classList.toggle("active", i === current));
+      document.getElementById("stepTitle").textContent = item.step || ("Step " + (current + 1));
+
+      const badges = [];
+      if (item.request && item.request.as_of) badges.push(`<span class="pill">asOf: ${esc(item.request.as_of)}</span>`);
+      if (resp.refused === true) badges.push(`<span class="pill warn">Refused: ${esc(resp.refusal_code || "insufficient_evidence")}</span>`);
+      else if (resp.refused === false) badges.push(`<span class="pill ok">Verified Grounded</span>`);
+      const genCall = ((resp.usage && resp.usage.calls) || []).find((c) => c.operation === "generate");
+      if (genCall && genCall.resolved_model) badges.push(`<span class="pill">Model: ${esc(genCall.resolved_model)}</span>`);
+      if (resp.usage && typeof resp.usage.latency_ms === "number") badges.push(`<span class="pill">Latency: ${resp.usage.latency_ms.toFixed(1)} ms</span>`);
+      if (resp.result && resp.result.structuredContent) badges.push(`<span class="pill warn">MCP status: ${esc(resp.result.structuredContent.status)}</span>`);
+      document.getElementById("badges").innerHTML = badges.join("");
+
+      let ansHtml = "";
+      if (item.request && item.request.question) {
+        ansHtml += `<p style="color:var(--muted);margin:0 0 8px;"><strong>Question:</strong> ${esc(item.request.question)}</p>`;
+      }
+      if (resp.answer) {
+        ansHtml += `<p style="margin:0;">${esc(resp.answer)}</p>`;
+      } else if (resp.result && resp.result.structuredContent) {
+        ansHtml += `<p style="margin:0;">Stateless MCP tool result status: <strong>${esc(resp.result.structuredContent.status)}</strong> (zero-oracle isolation).</p>`;
+      }
+      if (resp.disclaimer) {
+        ansHtml += `<p style="color:var(--warn);font-size:0.85rem;margin:8px 0 0;">Disclaimer: ${esc(resp.disclaimer)}</p>`;
+      }
+      document.getElementById("answerBox").innerHTML = ansHtml;
+
+      const cits = resp.citations || [];
+      document.getElementById("citationsBox").innerHTML = cits.map((c) => `
+        <div class="citation">
+          <div><strong>${esc(c.clause_id)}</strong> ${c.span ? `<span class="pill">p.${c.span.page_start}-${c.span.page_end}</span>` : ""}</div>
+          ${c.link_only
+            ? `<div style="margin-top:4px;color:var(--warn);font-size:0.85rem;">Link-only metadata: verbatim quote redacted by compliance gate.</div>`
+            : `<div style="margin-top:4px;font-size:0.88rem;">"${esc(c.quote)}"</div>`
+          }
+          ${c.link_url ? `<div style="margin-top:4px;font-size:0.82rem;"><a href="${esc(c.link_url)}" target="_blank" rel="noreferrer">${esc(c.link_url)}</a></div>` : ""}
+        </div>
+      `).join("");
+
+      document.getElementById("rawJson").textContent = JSON.stringify({request: item.request, response: resp}, null, 2);
+    }
+
+    const tabsEl = document.getElementById("tabs");
+    steps.forEach((s, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = s.step || ("Step " + (i + 1));
+      btn.onclick = () => render(i);
+      tabsEl.appendChild(btn);
+    });
+
+    document.getElementById("prevBtn").onclick = () => render(current - 1);
+    document.getElementById("nextBtn").onclick = () => render(current + 1);
+    document.getElementById("playBtn").onclick = (ev) => {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        ev.target.textContent = "Auto-Play (35s/step)";
+      } else {
+        timer = setInterval(() => render(current + 1), 35000);
+        ev.target.textContent = "Pause Auto-Play";
+      }
+    };
+
+    render(0);
+  </script>
+</body>
+</html>

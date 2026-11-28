@@ -21,6 +21,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--manifest",
         default="contracts/c1/fixtures/corpus-fixture-v2/manifest.json",
     )
+    seed_p.add_argument(
+        "--embed",
+        action="store_true",
+        help="Compute missing local ONNX embeddings and append to cache while seeding.",
+    )
 
     data_p = sub.add_parser("data", help="Run polite incremental ingestion and build C1 snapshot")
     data_p.add_argument("--sources", default="configs/sources.yaml")
@@ -70,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "seed":
         from citeright.ingest.loader import seed_manifest_sync
 
-        seed_manifest_sync(args.manifest)
+        seed_manifest_sync(args.manifest, embed_missing=args.embed)
         return 0
     if args.command == "data":
         from citeright.ingest.pipeline import run_ingestion_sync

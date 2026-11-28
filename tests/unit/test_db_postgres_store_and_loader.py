@@ -285,3 +285,66 @@ async def test_apply_migrations_and_load_snapshot_idempotent(monkeypatch: pytest
     assert counts["clauses"] >= 15
     assert any("INSERT INTO tenant_controls" in sql for sql, _ in load_conn.events)
     assert any("INSERT INTO clause_versions" in sql for sql, _ in load_conn.events)
+
+
+@pytest.mark.anyio
+async def test_postgres_ping_and_loader_cached_embedding_hydration(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Any,
+) -> None:
+    import hashlib
+    import json
+
+    from citeright.db.retrieval import format_contextual_clause_text
+
+    ok_conn = _FakeAsyncConn(queued_cursors=[_FakeCursor(fetchone_row={"reg": "clause_versions"})])
+    monkeypatch.setattr(
+        "citeright.db.retrieval.psycopg.AsyncConnection.connect",
+        lambda *_a, **_kw: _async_val(ok_conn),
+    )
+    store = PostgresCorpusStore("postgresql://citeright_app:x@localhost:5432/citeright")
+    assert await store.ping() is True
+
+    async def _fail_connect(*_a: Any, **_kw: Any) -> _FakeAsyncConn:
+        raise RuntimeError("db offline")
+
+    monkeypatch.setattr("citeright.db.retrieval.psycopg.AsyncConnection.connect", _fail_connect)
+    assert await store.ping() is False
+
+    manifest_path = REPO_ROOT / "contracts/c1/fixtures/corpus-fixture-v2/manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    docs_by_id = {d["doc_id"]: d for d in manifest["documents"]}
+    first_clause = json.loads((manifest_path.parent / "clauses.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    doc = docs_by_id[first_clause["doc_id"]]
+    ctx_text = format_contextual_clause_text(
+        doc_title=str(first_clause.get("doc_title") or doc["title"]),
+        official_ref=str(first_clause.get("official_ref") or doc["official_ref"]),
+        issuer=str(first_clause.get("issuer") or doc["issuer"]),
+        effective_from=str(first_clause["effective_from"]),
+        applies_to=first_clause.get("applies_to") or doc["applies_to"],
+        heading_path=first_clause.get("heading_path", []),
+        text=str(first_clause["text"]),
+    )
+    ctx_sha = hashlib.sha256(ctx_text.encode("utf-8")).hexdigest()
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    vec = [0.25] + [0.0] * 767
+    (cache_dir / "multilingual_e5_base_ctx.jsonl").write_text(
+        json.dumps({"sha": ctx_sha, "vec": vec}) + "\n",
+        encoding="utf-8",
+    )
+
+    load_conn = _FakeAsyncConn()
+    monkeypatch.setattr(
+        "citeright.ingest.loader.psycopg.AsyncConnection.connect",
+        lambda *_a, **_kw: _async_val(load_conn),
+    )
+    counts = await load_snapshot_to_postgres(
+        manifest_path,
+        "postgresql://postgres:x@localhost:5432/citeright",
+        cache_dir=cache_dir,
+    )
+    assert counts["embedded"] >= 1
+    clause_inserts = [params for sql, params in load_conn.events if "INSERT INTO clause_versions" in sql]
+    assert clause_inserts[0]["embedding"] is not None
+    assert clause_inserts[0]["embedding_model"] == "intfloat/multilingual-e5-base#ctx"

@@ -188,6 +188,8 @@ class CorpusStore(Protocol):
         ttl_seconds: int = 3600,
     ) -> None: ...
 
+    async def ping(self) -> bool: ...
+
 
 def _row_to_candidate(row: dict[str, Any], snapshot_tag: str) -> ClauseCandidate:
     return ClauseCandidate(
@@ -506,6 +508,20 @@ class PostgresCorpusStore:
                 },
             )
 
+    async def ping(self) -> bool:
+        """Verify PostgreSQL connectivity and applied schema tables."""
+        try:
+            conn = cast(
+                psycopg.AsyncConnection[dict[str, Any]],
+                await psycopg.AsyncConnection.connect(self._database_url, connect_timeout=3, row_factory=dict_row),
+            )
+            async with conn:
+                cur = await conn.execute("SELECT to_regclass('public.clause_versions') AS reg")
+                row = await cur.fetchone()
+                return row is not None and row.get("reg") is not None
+        except Exception:
+            return False
+
 
 def _cosine_sim(a: list[float], b: list[float]) -> float:
     if not a or not b or len(a) != len(b):
@@ -550,13 +566,35 @@ class InMemoryClauseRecord:
     contextual_embedding: list[float] = field(default_factory=list)
 
 
-def contextualize_clause_text(c: InMemoryClauseRecord) -> str:
+def format_contextual_clause_text(
+    *,
+    doc_title: str,
+    official_ref: str,
+    issuer: str,
+    effective_from: str,
+    applies_to: tuple[str, ...] | list[str],
+    heading_path: tuple[str, ...] | list[str],
+    text: str,
+) -> str:
     """Build Anthropic-style contextualized chunk text prepending document/entity headers."""
-    entities = ", ".join(c.applies_to)
-    section = " > ".join(c.heading_path)
+    entities = ", ".join(applies_to)
+    section = " > ".join(heading_path)
     return (
-        f"[Document: {c.doc_title} | Ref: {c.official_ref} | Issuer: {c.issuer} | "
-        f"Effective: {c.effective_from.isoformat()} | Entities: {entities} | Section: {section}]\n{c.text}"
+        f"[Document: {doc_title} | Ref: {official_ref} | Issuer: {issuer} | "
+        f"Effective: {effective_from} | Entities: {entities} | Section: {section}]\n{text}"
+    )
+
+
+def contextualize_clause_text(c: InMemoryClauseRecord) -> str:
+    """Build Anthropic-style contextualized chunk text from an InMemoryClauseRecord."""
+    return format_contextual_clause_text(
+        doc_title=c.doc_title,
+        official_ref=c.official_ref,
+        issuer=c.issuer,
+        effective_from=c.effective_from.isoformat(),
+        applies_to=c.applies_to,
+        heading_path=c.heading_path,
+        text=c.text,
     )
 
 
@@ -991,3 +1029,7 @@ class InMemoryCorpusStore:
             "payload": dict(response_json),
             "expires_at": datetime.now(UTC).timestamp() + ttl_seconds,
         }
+
+    async def ping(self) -> bool:
+        """Return readiness for the in-memory fixture store."""
+        return True

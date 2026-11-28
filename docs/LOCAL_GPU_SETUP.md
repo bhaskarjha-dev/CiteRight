@@ -69,7 +69,7 @@ uv run python -m citeright.cli eval --suite answer --split test --mode local_gpu
 uv run python -m citeright.cli eval --suite indiafinbench --split test --mode local_gpu
 uv run python -m citeright.cli eval --suite probes --mode local_gpu
 uv run python -m citeright.cli cost
-uv run python -m citeright.cli bench
+uv run python -m citeright.cli bench --mode local_gpu
 uv run python -m citeright.cli evidence
 uv run python -m citeright.cli gate
 ```

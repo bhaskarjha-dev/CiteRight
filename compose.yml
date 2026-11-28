@@ -6,22 +6,36 @@ services:
       POSTGRES_PASSWORD: postgres_dev_only_password
       POSTGRES_DB: citeright
     ports:
-      - "5432:5432"
+      - "${PGPORT:-5432}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d citeright"]
       interval: 5s
       timeout: 5s
       retries: 10
 
-  citeright:
+  migrate-seed:
     build: .
     depends_on:
       postgres:
         condition: service_healthy
     environment:
+      DATABASE_ADMIN_URL: "postgresql://postgres:postgres_dev_only_password@postgres:5432/citeright"
+    command: ["sh", "-c", "citeright migrate && citeright seed --manifest contracts/c1/fixtures/corpus-fixture-v2/manifest.json"]
+    restart: "no"
+
+  citeright:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate-seed:
+        condition: service_completed_successfully
+    environment:
       PORT: "8000"
       DATABASE_URL: "postgresql://citeright_app:citeright_app@postgres:5432/citeright"
       DATABASE_ADMIN_URL: "postgresql://postgres:postgres_dev_only_password@postgres:5432/citeright"
       CITERIGHT_AUTH_MODE: "oidc"
+      CITERIGHT_ALLOWED_HOSTS: "citeright:*,localhost:*,127.0.0.1:*"
+      CITERIGHT_SNAPSHOT_TAG: "corpus-fixture-v2"
     ports:
-      - "8000:8000"
+      - "${CITERIGHT_PORT:-8000}:8000"

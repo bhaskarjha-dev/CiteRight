@@ -31,3 +31,22 @@ variable "iap_audience" {
   default     = ""
   description = "Expected Cloud Run IAP JWT audience."
 }
+
+variable "oauth_issuer" {
+  type        = string
+  default     = "https://accounts.google.com"
+  description = "Expected OIDC or IAP JWT issuer."
+}
+
+variable "snapshot_tag" {
+  type        = string
+  default     = "corpus-fixture-v2"
+  description = "Default C1 snapshot tag served by Cloud Run."
+}
+
+variable "db_app_password" {
+  type        = string
+  default     = "citeright_app"
+  sensitive   = true
+  description = "Application role password for citeright_app inside Cloud SQL."
+}

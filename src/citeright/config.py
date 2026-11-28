@@ -15,7 +15,7 @@ import yaml
 def _find_repo_root() -> Path:
     here = Path(__file__).resolve()
     for parent in here.parents:
-        if (parent / "pyproject.toml").exists():
+        if (parent / "pyproject.toml").exists() or (parent / "configs/models.yaml").exists():
             return parent
     return Path.cwd()
 
@@ -157,6 +157,11 @@ class Settings:
     otlp_endpoint: str | None = field(default_factory=lambda: os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT"))
     default_model_alias: str = field(
         default_factory=lambda: os.environ.get("CITERIGHT_MODEL_ALIAS", "chat-default")
+    )
+    allowed_hosts: tuple[str, ...] = field(
+        default_factory=lambda: tuple(
+            host.strip() for host in os.environ.get("CITERIGHT_ALLOWED_HOSTS", "").split(",") if host.strip()
+        )
     )
     prompt_version: str = "v1"
 

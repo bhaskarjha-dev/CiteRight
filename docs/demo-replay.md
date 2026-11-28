@@ -1,6 +1,6 @@
 # CiteRight 3-Minute Replay Demo Script
 
-Generated deterministically offline via `make demo` and `uv run python scripts/record_replay.py`.
+Generated deterministically offline via `make demo` and `uv run python scripts/record_replay.py`, producing both [demo-replay.json](demo-replay.json) and the standalone interactive browser viewer [replay.html](replay.html) plus sanitized telemetry spans in [sample_trace.json](traces/sample_trace.json).
 
 ## Walkthrough Sequence
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 from datetime import date, datetime
 from pathlib import Path
@@ -12,8 +13,62 @@ import psycopg
 from jsonschema import validate
 
 from citeright.config import REPO_ROOT, Settings
+from citeright.db.retrieval import format_contextual_clause_text
 
 MANIFEST_SCHEMA_PATH = REPO_ROOT / "contracts/c1/manifest.schema.json"
+
+
+def load_embedding_cache(cache_path: Path) -> dict[str, list[float]]:
+    """Load cached SHA-256 -> vector mappings from a JSONL cache file if present."""
+    cached: dict[str, list[float]] = {}
+    if not cache_path.exists():
+        return cached
+    for line in cache_path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            obj = json.loads(line)
+            cached[str(obj["sha"])] = [float(x) for x in obj["vec"]]
+    return cached
+
+
+def append_embedding_cache(cache_path: Path, entries: list[tuple[str, list[float]]]) -> None:
+    """Append newly computed embeddings to the persistent JSONL embedding cache."""
+    if not entries:
+        return
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    with cache_path.open("a", encoding="utf-8") as cf:
+        for sha, vec in entries:
+            cf.write(json.dumps({"sha": sha, "vec": [round(float(x), 6) for x in vec]}) + "\n")
+
+
+def hydrate_vectors_from_cache(
+    texts: list[str],
+    cache_path: Path,
+    *,
+    embed_missing: bool = False,
+) -> list[list[float] | None]:
+    """Resolve 768-dim vectors from JSONL cache by SHA-256, optionally encoding missing items via local ONNX."""
+    cached = load_embedding_cache(cache_path)
+    hashes = [hashlib.sha256(t.encode("utf-8")).hexdigest() for t in texts]
+    resolved: list[list[float] | None] = [cached.get(h) for h in hashes]
+    if embed_missing and any(v is None for v in resolved):
+        from citeright.llm import get_local_onnx_embedder
+
+        emb = get_local_onnx_embedder()
+        if emb is not None:
+            unique_missing: dict[str, str] = {}
+            for idx, v in enumerate(resolved):
+                if v is None:
+                    unique_missing.setdefault(hashes[idx], texts[idx])
+            new_hashes = list(unique_missing.keys())
+            vecs = emb.embed_batch([unique_missing[h] for h in new_hashes], is_query=False)
+            new_entries = list(zip(new_hashes, vecs, strict=True))
+            append_embedding_cache(cache_path, new_entries)
+            for sha, vec in new_entries:
+                cached[sha] = vec
+            for idx, h in enumerate(hashes):
+                if resolved[idx] is None:
+                    resolved[idx] = cached.get(h)
+    return resolved
 
 
 def validate_manifest_dict(manifest: dict[str, Any]) -> None:
@@ -25,8 +80,11 @@ def validate_manifest_dict(manifest: dict[str, Any]) -> None:
 async def load_snapshot_to_postgres(
     manifest_path: Path,
     database_admin_url: str,
+    *,
+    embed_missing: bool = False,
+    cache_dir: Path | None = None,
 ) -> dict[str, int]:
-    """Load validated C1 manifest, clauses, lineage, and tenant records idempotently into PG."""
+    """Load validated C1 manifest, clauses, embeddings, lineage, and tenant records idempotently into PG."""
     manifest = await asyncio.to_thread(lambda: json.loads(manifest_path.read_text(encoding="utf-8")))
     validate_manifest_dict(manifest)
 
@@ -39,6 +97,40 @@ async def load_snapshot_to_postgres(
         ]
     )
 
+    docs_by_id = {str(doc["doc_id"]): doc for doc in manifest["documents"]}
+    resolved_cache_dir = cache_dir or (REPO_ROOT / "data/cache/embeddings")
+    ctx_texts: list[str] = []
+    raw_texts: list[str] = []
+    for c in clauses:
+        doc = docs_by_id.get(str(c["doc_id"]), {})
+        raw_text = str(c["text"])
+        raw_texts.append(raw_text)
+        ctx_texts.append(
+            format_contextual_clause_text(
+                doc_title=str(c.get("doc_title") or doc.get("title", "")),
+                official_ref=str(c.get("official_ref") or doc.get("official_ref", "")),
+                issuer=str(c.get("issuer") or doc.get("issuer", "")),
+                effective_from=str(c["effective_from"]),
+                applies_to=c.get("applies_to") or doc.get("applies_to", []),
+                heading_path=c.get("heading_path", []),
+                text=raw_text,
+            )
+        )
+
+    ctx_vecs = await asyncio.to_thread(
+        hydrate_vectors_from_cache,
+        ctx_texts,
+        resolved_cache_dir / "multilingual_e5_base_ctx.jsonl",
+        embed_missing=embed_missing,
+    )
+    raw_vecs = await asyncio.to_thread(
+        hydrate_vectors_from_cache,
+        raw_texts,
+        resolved_cache_dir / "multilingual_e5_base_raw.jsonl",
+        embed_missing=False,
+    )
+
+    embedded_count = 0
     async with await psycopg.AsyncConnection.connect(database_admin_url) as conn, conn.transaction():
         for doc in manifest["documents"]:
             await conn.execute(
@@ -59,10 +151,22 @@ async def load_snapshot_to_postgres(
                     )
                     ON CONFLICT (doc_id) DO UPDATE SET
                         version = EXCLUDED.version,
+                        title = EXCLUDED.title,
+                        official_ref = EXCLUDED.official_ref,
+                        effective_from = EXCLUDED.effective_from,
                         superseded_on = EXCLUDED.superseded_on,
+                        supersedes = EXCLUDED.supersedes,
                         superseded_by = EXCLUDED.superseded_by,
                         amended_by = EXCLUDED.amended_by,
+                        applies_to = EXCLUDED.applies_to,
+                        source_url = EXCLUDED.source_url,
+                        fetched_at = EXCLUDED.fetched_at,
                         sha256 = EXCLUDED.sha256,
+                        terms_note = EXCLUDED.terms_note,
+                        redistribution = EXCLUDED.redistribution,
+                        link_only = EXCLUDED.link_only,
+                        acl = EXCLUDED.acl,
+                        classification = EXCLUDED.classification,
                         snapshot_tag = EXCLUDED.snapshot_tag
                     """,
                 {
@@ -103,9 +207,18 @@ async def load_snapshot_to_postgres(
                 },
             )
 
-        for c in clauses:
+        for idx, c in enumerate(clauses):
             cv_id = f"{c['clause_id']}@{c['effective_from']}"
             vec = c.get("embedding")
+            vec_model = c.get("embedding_model")
+            if not vec and ctx_vecs[idx] is not None:
+                vec = ctx_vecs[idx]
+                vec_model = vec_model or "intfloat/multilingual-e5-base#ctx"
+            elif not vec and raw_vecs[idx] is not None:
+                vec = raw_vecs[idx]
+                vec_model = vec_model or "intfloat/multilingual-e5-base"
+            if vec:
+                embedded_count += 1
             vec_lit = "[" + ",".join(f"{float(x):.6f}" for x in vec) + "]" if vec else None
             await conn.execute(
                 """
@@ -127,8 +240,19 @@ async def load_snapshot_to_postgres(
                     )
                     ON CONFLICT (clause_version_id) DO UPDATE SET
                         superseded_on = EXCLUDED.superseded_on,
+                        applies_to = EXCLUDED.applies_to,
+                        heading_path = EXCLUDED.heading_path,
+                        text = EXCLUDED.text,
+                        text_sha256 = EXCLUDED.text_sha256,
+                        token_count = EXCLUDED.token_count,
+                        official_refs = EXCLUDED.official_refs,
+                        link_only = EXCLUDED.link_only,
+                        source_url = EXCLUDED.source_url,
                         last_seen_snapshot = EXCLUDED.last_seen_snapshot,
-                        embedding = COALESCE(EXCLUDED.embedding, clause_versions.embedding)
+                        acl = EXCLUDED.acl,
+                        classification = EXCLUDED.classification,
+                        embedding = COALESCE(EXCLUDED.embedding, clause_versions.embedding),
+                        embedding_model = COALESCE(EXCLUDED.embedding_model, clause_versions.embedding_model)
                     """,
                 {
                     "clause_version_id": cv_id,
@@ -150,7 +274,7 @@ async def load_snapshot_to_postgres(
                     "link_only": bool(c.get("link_only", False)),
                     "source_url": c["source_url"],
                     "embedding": vec_lit,
-                    "embedding_model": c.get("embedding_model"),
+                    "embedding_model": vec_model,
                     "first_seen_snapshot": c["first_seen_snapshot"],
                     "last_seen_snapshot": c["last_seen_snapshot"],
                     "tenant_id": c["tenant_id"],
@@ -230,10 +354,17 @@ async def load_snapshot_to_postgres(
         "documents": len(manifest["documents"]),
         "lineage": len(manifest["lineage"]),
         "clauses": len(clauses),
+        "embedded": embedded_count,
         "tenants": len(manifest["tenants"]),
     }
 
 
-def seed_manifest_sync(manifest_path: str) -> dict[str, int]:
+def seed_manifest_sync(manifest_path: str, *, embed_missing: bool = False) -> dict[str, int]:
     """Synchronously load a C1 snapshot into PostgreSQL."""
-    return asyncio.run(load_snapshot_to_postgres(Path(manifest_path), Settings().database_admin_url))
+    return asyncio.run(
+        load_snapshot_to_postgres(
+            Path(manifest_path),
+            Settings().database_admin_url,
+            embed_missing=embed_missing,
+        )
+    )

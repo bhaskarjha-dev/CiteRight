@@ -147,7 +147,9 @@ def test_cloud_bench_evidence_cli_and_gate_dispatch(monkeypatch: pytest.MonkeyPa
     assert cloud_res["billing_reconciliation"]["within_budget"] is True
 
     monkeypatch.setattr("citeright.evidence.REPO_ROOT", fake_root)
+    monkeypatch.setenv("CITERIGHT_CI_RUN_URL", "https://github.com/bhaskarjha-dev/CiteRight/actions/runs/1")
     assert run_evidence_cli() == 0
+    assert json.loads((fake_root / "evidence.json").read_text(encoding="utf-8"))["ci_run_url"].endswith("/runs/1")
     assert (fake_root / "evidence.json").exists()
     assert (fake_root / "docs/ablation-log.md").exists()
     assert (fake_root / "docs/tradeoffs.md").exists()

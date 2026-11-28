@@ -16,6 +16,7 @@ RUN groupadd --system appgroup && useradd --system --gid appgroup --home /app ap
 
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
+COPY --from=builder /app/pyproject.toml /app/pyproject.toml
 COPY --from=builder /app/src /app/src
 COPY --from=builder /app/configs /app/configs
 COPY --from=builder /app/contracts /app/contracts

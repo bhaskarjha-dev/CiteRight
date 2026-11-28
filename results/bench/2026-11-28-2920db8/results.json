@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "timestamp": "2026-11-28T15:18:05.882010+00:00",
+  "commit": "2920db8",
+  "overall": {
+    "requests": 52,
+    "errors": 0,
+    "p50_s": 0.002,
+    "p95_s": 0.0024,
+    "p99_s": 2.0362,
+    "mean_cost_inr": 0.005916
+  },
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 4,
+      "errors": 0,
+      "rps": 0.96,
+      "p50_s": 0.0017,
+      "p95_s": 3.5301,
+      "p99_s": 4.0282,
+      "mean_cost_inr": 0.005916
+    },
+    {
+      "concurrency": 4,
+      "requests": 16,
+      "errors": 0,
+      "rps": 458.54,
+      "p50_s": 0.0021,
+      "p95_s": 0.0024,
+      "p99_s": 0.0025,
+      "mean_cost_inr": 0.005916
+    },
+    {
+      "concurrency": 8,
+      "requests": 32,
+      "errors": 0,
+      "rps": 495.0,
+      "p50_s": 0.0019,
+      "p95_s": 0.0022,
+      "p99_s": 0.0025,
+      "mean_cost_inr": 0.005916
+    }
+  ],
+  "mode": "local_gpu_asgi"
+}

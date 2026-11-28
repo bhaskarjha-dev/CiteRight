@@ -170,7 +170,25 @@ def run_bench_cli(
     else:
         issuer = EphemeralOIDCIssuer()
         is_local_gpu = mode == "local_gpu"
+        app_store = None
+        app_router = None
+        resolved_snapshot_tag = Settings().snapshot_tag
+        if is_local_gpu:
+            from citeright.eval.runner import _resolve_snapshot_dir
+            from citeright.ingest.fixtures import load_inmemory_fixture_store, load_inmemory_snapshot_store
+            from citeright.llm import ModelRouter
+
+            snap_dir = _resolve_snapshot_dir(None)
+            app_store = (
+                load_inmemory_snapshot_store(snap_dir, use_local_embed=True)
+                if snap_dir is not None
+                else load_inmemory_fixture_store(resolved_snapshot_tag, use_local_embed=True)
+            )
+            resolved_snapshot_tag = app_store._snapshot_tag
+            app_router = ModelRouter(offline_mode=False, use_local_embed=True)
+
         cfg = Settings(
+            snapshot_tag=resolved_snapshot_tag,
             oauth_issuer=issuer.issuer,
             oauth_audience=issuer.audience,
             oauth_protected_resource_url=issuer.audience,
@@ -182,20 +200,6 @@ def run_bench_cli(
             expected_audience=issuer.audience,
             jwks=issuer.jwks(),
         )
-        app_store = None
-        app_router = None
-        if is_local_gpu:
-            from citeright.eval.runner import _resolve_snapshot_dir
-            from citeright.ingest.fixtures import load_inmemory_fixture_store, load_inmemory_snapshot_store
-            from citeright.llm import ModelRouter
-
-            snap_dir = _resolve_snapshot_dir(None)
-            app_store = (
-                load_inmemory_snapshot_store(snap_dir, use_local_embed=True)
-                if snap_dir is not None
-                else load_inmemory_fixture_store(cfg.snapshot_tag, use_local_embed=True)
-            )
-            app_router = ModelRouter(offline_mode=False, use_local_embed=True)
 
         app = create_app(
             settings=cfg,

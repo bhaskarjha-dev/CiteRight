@@ -66,6 +66,11 @@ def create_app(
     )
     parsed_res = urlparse(cfg.oauth_protected_resource_url)
     allowed_hosts = ["127.0.0.1:*", "localhost:*", "citeright.test", "testserver"]
+    if cfg.auth_mode == "iap":
+        allowed_hosts.append("*.run.app")
+    for host in cfg.allowed_hosts:
+        if host not in allowed_hosts:
+            allowed_hosts.append(host)
     if parsed_res.netloc and parsed_res.netloc not in allowed_hosts:
         allowed_hosts.append(parsed_res.netloc)
 
@@ -117,6 +122,8 @@ def create_app(
 
     @app.get("/readyz")
     async def readyz() -> dict[str, str]:
+        if not await active_store.ping():
+            raise HTTPException(status_code=503, detail="database unavailable")
         return {"status": "ready", "snapshot_tag": cfg.snapshot_tag}
 
     @app.get("/.well-known/oauth-protected-resource")

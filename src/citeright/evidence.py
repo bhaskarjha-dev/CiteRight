@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from datetime import UTC, datetime
 from pathlib import Path
@@ -291,7 +292,7 @@ def compile_evidence() -> dict[str, Any]:
         "repository": "https://github.com/bhaskarjha-dev/citeright",
         "generated_at": datetime.now(UTC).isoformat(),
         "commit_sha": git_commit_sha(),
-        "ci_run_url": None,
+        "ci_run_url": os.environ.get("CITERIGHT_CI_RUN_URL") or None,
         "rows": rows,
     }
     schema = json.loads(EVIDENCE_SCHEMA_PATH.read_text(encoding="utf-8"))

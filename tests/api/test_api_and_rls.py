@@ -122,6 +122,66 @@ async def test_as_of_temporal_retrieval_and_exact_cache_isolation(
         assert "event: usage" in r_sse.text
         assert "event: run.finished" in r_sse.text
 
+        # 5. Readiness check returns 200 when store is healthy
+        r_ready = await client.get("/readyz")
+        assert r_ready.status_code == 200
+        assert r_ready.json()["status"] == "ready"
+
+
+@pytest.mark.anyio
+async def test_readyz_returns_503_when_store_unavailable(
+    oidc_issuer: EphemeralOIDCIssuer,
+) -> None:
+    from citeright.api.app import create_app
+    from citeright.auth.oauth import OAuth21Verifier
+    from citeright.config import Settings
+
+    class _UnhealthyStore:
+        async def search_hybrid(self, **_kwargs: object) -> list[object]:
+            return []
+
+        async def get_passage(self, **_kwargs: object) -> tuple[None, list[object]]:
+            return (None, [])
+
+        async def list_changes(self, **_kwargs: object) -> list[object]:
+            return []
+
+        async def get_exact_cache(self, **_kwargs: object) -> None:
+            return None
+
+        async def put_exact_cache(self, **_kwargs: object) -> None:
+            return None
+
+        async def ping(self) -> bool:
+            return False
+
+    unhealthy_app = create_app(
+        settings=Settings(
+            oauth_issuer=oidc_issuer.issuer,
+            oauth_audience=oidc_issuer.audience,
+            oauth_protected_resource_url=oidc_issuer.audience,
+            allowed_hosts=("internal.citeright.test",),
+        ),
+        store=_UnhealthyStore(),  # type: ignore[arg-type]
+        verifier=OAuth21Verifier(
+            expected_issuer=oidc_issuer.issuer,
+            expected_audience=oidc_issuer.audience,
+            jwks=oidc_issuer.jwks(),
+        ),
+        offline_mode=True,
+    )
+    async with (
+        unhealthy_app.router.lifespan_context(unhealthy_app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=unhealthy_app),
+            base_url="http://internal.citeright.test",
+        ) as client,
+    ):
+        resp = await client.get("/readyz")
+        assert resp.status_code == 503
+        health = await client.get("/healthz")
+        assert health.status_code == 200
+
 
 _SHARED_FIXTURE_STORE = load_inmemory_fixture_store("corpus-fixture-v2")
 

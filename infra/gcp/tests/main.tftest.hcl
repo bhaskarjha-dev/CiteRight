@@ -26,4 +26,14 @@ run "verify_cloud_run_iap_and_pg17_defaults" {
     condition     = google_cloud_run_v2_service.api.template[0].scaling[0].min_instance_count == 0
     error_message = "min_instance_count must stay 0 to avoid idle charges."
   }
+
+  assert {
+    condition     = length(google_cloud_run_v2_service.api.template[0].volumes) == 1
+    error_message = "Cloud Run service must attach the Cloud SQL Unix socket volume."
+  }
+
+  assert {
+    condition     = length(google_cloud_run_v2_job.migrate_seed.template[0].template[0].volumes) == 1
+    error_message = "Migration and seed job must attach the Cloud SQL Unix socket volume."
+  }
 }

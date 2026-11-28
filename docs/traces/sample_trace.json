@@ -1,22 +1,64 @@
 [
   {
     "name": "generate_content gemini-3.5-flash-lite",
-    "trace_id": "ebdf2455c8503ebd51c899f040538196",
-    "span_id": "96410bfcccf3a47b",
+    "trace_id": "d110abace01a5d04df21fab9f82578cc",
+    "span_id": "19473f5b832c04d4",
     "status": "UNSET",
     "attributes": {
       "gen_ai.operation.name": "generate_content",
       "gen_ai.provider.name": "google",
       "gen_ai.request.model": "gemini-3.5-flash-lite",
       "app.tenant": "tenant_a",
-      "app.run_id": "5b04a600f2e44aeca290a8cc79644619",
+      "app.run_id": "54dcc29a3d3f42a8accfe29bd5448c44",
       "app.genai_semconv_version": "1.3b0",
       "gen_ai.response.model": "gemini-3.5-flash-lite",
-      "gen_ai.usage.input_tokens": 252,
-      "gen_ai.usage.cache_read.input_tokens": 49,
+      "gen_ai.usage.input_tokens": 440,
+      "gen_ai.usage.cache_read.input_tokens": 112,
       "gen_ai.usage.output_tokens": 56,
-      "app.cost_usd": 0.00020237,
-      "app.cost_inr": 0.017201
+      "app.cost_usd": 0.00024176,
+      "app.cost_inr": 0.02055
+    },
+    "semconv_version": "1.3b0"
+  },
+  {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "trace_id": "c93d6f9df1eb1042dd5b88fe45633c16",
+    "span_id": "19f04b1ccde7c982",
+    "status": "UNSET",
+    "attributes": {
+      "gen_ai.operation.name": "generate_content",
+      "gen_ai.provider.name": "google",
+      "gen_ai.request.model": "gemini-3.5-flash-lite",
+      "app.tenant": "tenant_a",
+      "app.run_id": "692fe88827034057ac43484391c7ae15",
+      "app.genai_semconv_version": "1.3b0",
+      "gen_ai.response.model": "gemini-3.5-flash-lite",
+      "gen_ai.usage.input_tokens": 433,
+      "gen_ai.usage.cache_read.input_tokens": 112,
+      "gen_ai.usage.output_tokens": 56,
+      "app.cost_usd": 0.00023966,
+      "app.cost_inr": 0.020371
+    },
+    "semconv_version": "1.3b0"
+  },
+  {
+    "name": "generate_content gemini-3.5-flash-lite",
+    "trace_id": "4552818aa21743a2ae991f0f1597ab36",
+    "span_id": "89868eb89c9658e6",
+    "status": "UNSET",
+    "attributes": {
+      "gen_ai.operation.name": "generate_content",
+      "gen_ai.provider.name": "google",
+      "gen_ai.request.model": "gemini-3.5-flash-lite",
+      "app.tenant": "tenant_a",
+      "app.run_id": "9f7d097c0bf444a39cf78284dc002f11",
+      "app.genai_semconv_version": "1.3b0",
+      "gen_ai.response.model": "gemini-3.5-flash-lite",
+      "gen_ai.usage.input_tokens": 413,
+      "gen_ai.usage.cache_read.input_tokens": 112,
+      "gen_ai.usage.output_tokens": 34,
+      "app.cost_usd": 0.00017866,
+      "app.cost_inr": 0.015186
     },
     "semconv_version": "1.3b0"
   }

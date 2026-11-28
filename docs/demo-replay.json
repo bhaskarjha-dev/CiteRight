@@ -30,12 +30,12 @@
         "as_of": "2024-06-01",
         "disclaimer": "not legal advice, verify at source",
         "usage": {
-          "input_tokens": 293,
-          "cached_tokens": 67,
+          "input_tokens": 449,
+          "cached_tokens": 112,
           "output_tokens": 56,
-          "cost_usd": 0.00020891,
-          "cost_inr": 0.017757,
-          "latency_ms": 2.23,
+          "cost_usd": 0.00024356,
+          "cost_inr": 0.020703,
+          "latency_ms": 2.89,
           "cache_hit": false,
           "calls": [
             {
@@ -47,22 +47,22 @@
               "output_tokens": 0,
               "cost_usd": 1.8e-06,
               "cost_inr": 0.000153,
-              "latency_ms": 0.08
+              "latency_ms": 0.12
             },
             {
               "operation": "generate",
               "alias": "chat-default",
               "resolved_model": "gemini-3.5-flash-lite",
-              "input_tokens": 284,
-              "cached_tokens": 67,
+              "input_tokens": 440,
+              "cached_tokens": 112,
               "output_tokens": 56,
-              "cost_usd": 0.00020711,
-              "cost_inr": 0.017604,
+              "cost_usd": 0.00024176,
+              "cost_inr": 0.02055,
               "latency_ms": 12.0
             }
           ]
         },
-        "trace_id": "9b26a6f9a54d4defb0a23164bb250404"
+        "trace_id": "54dcc29a3d3f42a8accfe29bd5448c44"
       }
     },
     {
@@ -94,12 +94,12 @@
         "as_of": "2026-06-01",
         "disclaimer": "not legal advice, verify at source",
         "usage": {
-          "input_tokens": 289,
-          "cached_tokens": 67,
+          "input_tokens": 442,
+          "cached_tokens": 112,
           "output_tokens": 56,
-          "cost_usd": 0.00020771,
-          "cost_inr": 0.017655,
-          "latency_ms": 4.48,
+          "cost_usd": 0.00024146,
+          "cost_inr": 0.020524,
+          "latency_ms": 3.08,
           "cache_hit": false,
           "calls": [
             {
@@ -111,22 +111,22 @@
               "output_tokens": 0,
               "cost_usd": 1.8e-06,
               "cost_inr": 0.000153,
-              "latency_ms": 0.07
+              "latency_ms": 0.09
             },
             {
               "operation": "generate",
               "alias": "chat-default",
               "resolved_model": "gemini-3.5-flash-lite",
-              "input_tokens": 280,
-              "cached_tokens": 67,
+              "input_tokens": 433,
+              "cached_tokens": 112,
               "output_tokens": 56,
-              "cost_usd": 0.00020591,
-              "cost_inr": 0.017502,
+              "cost_usd": 0.00023966,
+              "cost_inr": 0.020371,
               "latency_ms": 12.0
             }
           ]
         },
-        "trace_id": "e1c01d93e7ec467484466bf5c339a567"
+        "trace_id": "692fe88827034057ac43484391c7ae15"
       }
     },
     {
@@ -158,12 +158,12 @@
         "as_of": "2026-06-01",
         "disclaimer": "not legal advice, verify at source",
         "usage": {
-          "input_tokens": 263,
-          "cached_tokens": 67,
+          "input_tokens": 420,
+          "cached_tokens": 112,
           "output_tokens": 34,
-          "cost_usd": 0.00014511,
-          "cost_inr": 0.012334,
-          "latency_ms": 4.96,
+          "cost_usd": 0.00018006,
+          "cost_inr": 0.015305,
+          "latency_ms": 2.78,
           "cache_hit": false,
           "calls": [
             {
@@ -175,22 +175,22 @@
               "output_tokens": 0,
               "cost_usd": 1.4e-06,
               "cost_inr": 0.000119,
-              "latency_ms": 0.07
+              "latency_ms": 0.08
             },
             {
               "operation": "generate",
               "alias": "chat-default",
               "resolved_model": "gemini-3.5-flash-lite",
-              "input_tokens": 256,
-              "cached_tokens": 67,
+              "input_tokens": 413,
+              "cached_tokens": 112,
               "output_tokens": 34,
-              "cost_usd": 0.00014371,
-              "cost_inr": 0.012215,
+              "cost_usd": 0.00017866,
+              "cost_inr": 0.015186,
               "latency_ms": 12.0
             }
           ]
         },
-        "trace_id": "3734aaaa062543ec8a06d02467936423"
+        "trace_id": "9f7d097c0bf444a39cf78284dc002f11"
       }
     },
     {
@@ -213,7 +213,7 @@
           "output_tokens": 0,
           "cost_usd": 1e-06,
           "cost_inr": 8.5e-05,
-          "latency_ms": 4.44,
+          "latency_ms": 2.51,
           "cache_hit": false,
           "calls": [
             {
@@ -225,15 +225,26 @@
               "output_tokens": 0,
               "cost_usd": 1e-06,
               "cost_inr": 8.5e-05,
-              "latency_ms": 0.07
+              "latency_ms": 0.08
             }
           ]
         },
-        "trace_id": "d52ec98ef24a4cebb5ccedb431941664"
+        "trace_id": "2eb628e0c5d74d3e89590f881d85c284"
       }
     },
     {
       "step": "5. Stateless /mcp Zero-Oracle Refusal",
+      "request": {
+        "jsonrpc": "2.0",
+        "id": "replay-1",
+        "method": "tools/call",
+        "params": {
+          "name": "get_passage",
+          "arguments": {
+            "passage_id": "syn-tenant-a-kyc-policy-2026-01-15#2.restricted"
+          }
+        }
+      },
       "response": {
         "jsonrpc": "2.0",
         "id": "replay-1",
