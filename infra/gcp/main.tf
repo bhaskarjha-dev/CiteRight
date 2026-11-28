@@ -6,10 +6,19 @@ terraform {
       source  = "hashicorp/google"
       version = "~> 6.31"
     }
+    google-beta = {
+      source  = "hashicorp/google-beta"
+      version = "~> 6.31"
+    }
   }
 }
 
 provider "google" {
+  project = var.project_id
+  region  = var.region
+}
+
+provider "google-beta" {
   project = var.project_id
   region  = var.region
 }
@@ -61,6 +70,7 @@ resource "google_sql_database" "citeright" {
 }
 
 resource "google_cloud_run_v2_service" "api" {
+  provider            = google-beta
   name                = "citeright-api-${var.run_id}"
   location            = var.region
   deletion_protection = false

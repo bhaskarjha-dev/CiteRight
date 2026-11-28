@@ -1,4 +1,6 @@
 mock_provider "google" {}
+mock_provider "google-beta" {}
+
 run "verify_cloud_run_iap_and_pg17_defaults" {
   command = plan
 
@@ -13,6 +15,11 @@ run "verify_cloud_run_iap_and_pg17_defaults" {
   assert {
     condition     = google_sql_database_instance.pg17.database_version == "POSTGRES_17"
     error_message = "Cloud SQL must target PostgreSQL 17."
+  }
+
+  assert {
+    condition     = google_cloud_run_v2_service.api.iap_enabled == true
+    error_message = "Direct Cloud Run IAP must be enabled."
   }
 
   assert {
