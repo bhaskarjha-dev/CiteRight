@@ -10,6 +10,8 @@ from opentelemetry import baggage, context
 from pydantic import BaseModel
 
 from citeright.config import load_price_table
+from citeright.eval.cost import compute_cost_report
+from citeright.eval.stats import bootstrap_ci, cohens_kappa_with_ci, paired_bootstrap_delta, wilson_interval
 from citeright.llm import ModelRouter
 from citeright.telemetry import JsonListSpanExporter, TelemetryManager
 
@@ -21,11 +23,12 @@ class _DummyOut(BaseModel):
 def test_zero_litellm_and_prices_under_budget() -> None:
     assert "litellm" not in sys.modules
     prices = load_price_table()
-    usd, inr = prices.compute_cost("gemini-2.5-flash", 1800, 900, 180)
+    usd, inr = prices.compute_cost("gemini-3.5-flash-lite", 1800, 900, 180)
     assert usd > 0
     assert inr < 0.50
 
-    assert prices.effective_date == '2025-11-01'
+    report = compute_cost_report()
+    assert report["default_inr_per_answer"] <= 0.50
 
 
 @pytest.mark.anyio
@@ -61,12 +64,28 @@ async def test_model_router_fallback_and_sanitized_telemetry(
         context.detach(token)
 
     assert parsed.answer == "grounded response"
-    assert res.resolved_model == "llama-3.3-70b-versatile"
+    assert res.resolved_model == "gemini-4-hydrogen"
     assert res.cost_inr > 0
     assert len(exporter.spans) >= 1
     last_attrs = exporter.spans[-1]["attributes"]
     assert last_attrs["gen_ai.provider.name"] == "google"
-    assert last_attrs["gen_ai.response.model"] == "llama-3.3-70b-versatile"
+    assert last_attrs["gen_ai.response.model"] == "gemini-4-hydrogen"
     assert last_attrs["app.eval.case_id"] == "cr-test-001"
     assert "gen_ai.input.messages" not in last_attrs
     assert "gen_ai.output.messages" not in last_attrs
+
+
+def test_statistical_intervals_and_kappa() -> None:
+    ci = bootstrap_ci([1.0] * 18 + [0.0] * 2)
+    assert ci.mean == 0.9
+    assert ci.ci_low < 0.9 <= ci.ci_high
+
+    delta = paired_bootstrap_delta([0.5, 0.5, 0.5, 0.5], [1.0, 1.0, 0.5, 1.0])
+    assert delta.mean > 0.0
+
+    lo, hi = wilson_interval(0, 1050)
+    assert lo == 0.0
+    assert hi < 0.005
+
+    kap = cohens_kappa_with_ci([1, 1, 0, 0, 1, 0], [1, 1, 0, 0, 1, 0])
+    assert kap.mean == 1.0

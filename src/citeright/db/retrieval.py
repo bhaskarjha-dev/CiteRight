@@ -216,7 +216,7 @@ class PostgresCorpusStore:
         database_url: str,
         *,
         lexical_backend: str = "ts_rank_cd",
-        default_snapshot_tag: str = "corpus-fixture-v1",
+        default_snapshot_tag: str = "corpus-fixture-v2",
     ) -> None:
         self._database_url = database_url
         self._lexical_backend = lexical_backend
