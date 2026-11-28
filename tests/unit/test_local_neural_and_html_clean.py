@@ -23,6 +23,7 @@ from citeright.rerank import OnnxCrossEncoderReranker
 
 
 def test_extract_clean_rbi_html_unwraps_layout_and_strips_nav() -> None:
+    pytest.importorskip("bs4")
     raw = (
         "<html><body>"
         "<div class='menu'>मुख्य पृष्ठ रिज़र्व बैंक मेनू</div>"

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import html
 import importlib
+import importlib.util
 import re
 from dataclasses import dataclass
 from datetime import date
@@ -251,7 +252,8 @@ def extract_clean_rbi_html(raw_html: str, *, title: str = "RBI Master Direction"
     except ImportError:
         return raw_html
 
-    soup = BeautifulSoup(raw_html, "lxml")
+    parser_name = "lxml" if importlib.util.find_spec("lxml") is not None else "html.parser"
+    soup = BeautifulSoup(raw_html, parser_name)
     for tag in soup.find_all(["script", "style", "noscript", "header", "footer", "nav"]):
         tag.decompose()
     for nav_sel in (".menu", ".centermenu", ".topheader", ".footer", ".breadcrumb", "#mainMenu"):

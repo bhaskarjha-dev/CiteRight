@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 import types
@@ -449,14 +450,15 @@ async def test_local_onnx_embedder_local_openai_contextual_and_rbi_html_clean(
     assert any(h.clause_id == "rbi-md-dor-kyc-2025-11-28#38.a.ii" for h in bm25_hits)
 
     # 4. extract_clean_rbi_html strips Hindi nav menu & unwraps outer layout tables while preserving leaf table
-    noisy_html = (
-        "<html><body><div class='menu'>अस्वीकरण और नेविगेशन</div>"
-        "<div id='annual'><table class='tablebg'><tr><td>"
-        "<p>RBI Master Direction body clause 1.</p>"
-        "<table><tr><th>Risk</th><th>Years</th></tr><tr><td>High</td><td>2</td></tr></table>"
-        "</td></tr></table></div></body></html>"
-    )
-    cleaned = extract_clean_rbi_html(noisy_html, title="RBI Clean Test")
-    assert "नेविगेशन" not in cleaned
-    assert "tablebg" not in cleaned
-    assert "<th>Risk</th>" in cleaned
+    if importlib.util.find_spec("bs4") is not None:
+        noisy_html = (
+            "<html><body><div class='menu'>अस्वीकरण और नेविगेशन</div>"
+            "<div id='annual'><table class='tablebg'><tr><td>"
+            "<p>RBI Master Direction body clause 1.</p>"
+            "<table><tr><th>Risk</th><th>Years</th></tr><tr><td>High</td><td>2</td></tr></table>"
+            "</td></tr></table></div></body></html>"
+        )
+        cleaned = extract_clean_rbi_html(noisy_html, title="RBI Clean Test")
+        assert "नेविगेशन" not in cleaned
+        assert "tablebg" not in cleaned
+        assert "<th>Risk</th>" in cleaned
