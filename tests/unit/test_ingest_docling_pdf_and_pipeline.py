@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 from datetime import date
 from pathlib import Path
 
@@ -10,7 +11,13 @@ import pytest
 import respx
 
 from citeright.config import REPO_ROOT
-from citeright.ingest.parser import ParsedTableAudit, parse_pdf_with_docling, render_table_audit_markdown
+from citeright.ingest.parser import (
+    ParsedDocumentResult,
+    ParsedTableAudit,
+    chunk_markdown_to_clauses,
+    parse_pdf_with_docling,
+    render_table_audit_markdown,
+)
 from citeright.ingest.pipeline import run_ingestion_sync, run_live_portal_discovery
 
 
@@ -46,9 +53,27 @@ def _build_minimal_pdf_bytes() -> bytes:
 
 
 def test_docling_parses_pdf_and_renders_audit_markdown(tmp_path: Path) -> None:
+    md = render_table_audit_markdown(
+        [
+            ParsedTableAudit(
+                doc_id="rbi-sample-2026",
+                table_index=1,
+                page_number=1,
+                row_count=3,
+                col_count=3,
+                non_empty_cell_ratio=1.0,
+                headers=("Category", "Years", "Ref"),
+                verified=True,
+                notes="Verified check",
+            )
+        ]
+    )
+    assert "Total audited tables:" in md
+    assert "| PASS |" in md
+
+    pytest.importorskip("docling")
     pdf_path = tmp_path / "sample.pdf"
     pdf_path.write_bytes(_build_minimal_pdf_bytes())
-
     parsed = parse_pdf_with_docling(
         pdf_path,
         doc_id="rbi-sample-2026",
@@ -62,31 +87,42 @@ def test_docling_parses_pdf_and_renders_audit_markdown(tmp_path: Path) -> None:
     assert len(parsed.clauses) >= 1
     assert len(parsed.tables) >= 1
 
-    md = render_table_audit_markdown(
-        [
-            ParsedTableAudit(
-                doc_id="rbi-sample-2026",
-                table_index=1,
-                page_number=1,
-                row_count=3,
-                col_count=3,
-                non_empty_cell_ratio=1.0,
-                headers=("Category", "Years", "Ref"),
-                verified=True,
-                notes="Verified check",
-            ),
-            *parsed.tables,
-        ]
-    )
-    assert "Total audited tables:" in md
-    assert "| PASS |" in md
-
 
 @pytest.mark.anyio
-async def test_pipeline_sha256_cache_idempotence_and_captcha_halt(tmp_path: Path) -> None:
+async def test_pipeline_sha256_cache_idempotence_and_captcha_halt(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
     sources_path = REPO_ROOT / "configs/sources.yaml"
     pdf_bytes = _build_minimal_pdf_bytes()
     raw_dir = tmp_path / "raw"
+
+    if importlib.util.find_spec("docling") is None:
+
+        def _fake_parse(
+            _pdf_path: Path,
+            *,
+            doc_id: str,
+            version: date,
+            effective_from: date,
+            snapshot_tag: str,
+            source_url: str,
+            applies_to: tuple[str, ...],
+            link_only: bool = False,
+        ) -> ParsedDocumentResult:
+            clauses = chunk_markdown_to_clauses(
+                doc_id=doc_id,
+                version=version,
+                effective_from=effective_from,
+                markdown="1. RBI Master Direction KYC Clause 18.b periodic review table.",
+                snapshot_tag=snapshot_tag,
+                source_url=source_url,
+                applies_to=applies_to,
+                link_only=link_only,
+            )
+            return ParsedDocumentResult(doc_id=doc_id, clauses=clauses, tables=[], extracted_refs=())
+
+        monkeypatch.setattr("citeright.ingest.pipeline.parse_pdf_with_docling", _fake_parse)
 
     index_html = (
         '<a href="https://rbidocs.rbi.org.in/rdocs/notification/PDFs/SAMPLE1.PDF">Master Direction KYC</a>'

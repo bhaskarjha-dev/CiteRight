@@ -9,7 +9,7 @@ import pytest
 
 from citeright.api.schemas import AnswerRequest
 from citeright.auth.oauth import Principal
-from citeright.config import REPO_ROOT, Settings
+from citeright.config import Settings
 from citeright.ingest.fixtures import load_inmemory_fixture_store
 from citeright.llm import ModelRouter
 from citeright.rag.service import CiteRightService
@@ -56,8 +56,8 @@ async def test_sse_stream_stops_on_client_disconnect(tmp_path: Path) -> None:
 
 
 @pytest.mark.anyio
-async def test_sanitized_c6_trace_fixture_export() -> None:
-    trace_path = REPO_ROOT / "docs/traces/sample_trace.json"
+async def test_sanitized_c6_trace_fixture_export(tmp_path: Path) -> None:
+    trace_path = tmp_path / "sample_trace.json"
     exporter = JsonListSpanExporter(output_path=trace_path)
     telemetry = TelemetryManager(capture_content=False, json_exporter=exporter)
     cfg = Settings()

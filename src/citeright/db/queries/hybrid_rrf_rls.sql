@@ -75,6 +75,7 @@ idref AS (
     WHERE cardinality(%(extracted_refs)s::text[]) > 0
       AND (
           clause_id = ANY(%(extracted_refs)s::text[])
+          OR split_part(clause_id, '#', 2) = ANY(%(extracted_refs)s::text[])
           OR doc_id = ANY(%(extracted_refs)s::text[])
           OR official_ref = ANY(%(extracted_refs)s::text[])
           OR official_refs && %(extracted_refs)s::text[]

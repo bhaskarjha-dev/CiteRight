@@ -324,14 +324,14 @@ def build_golden_datasets(out_dir: Path | None = None) -> tuple[Path, Path]:
 
     dev_path = target_dir / "dev.jsonl"
     test_path = target_dir / "test.jsonl"
-    dev_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in dev_rows) + "\n", encoding="utf-8")
-    test_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in test_rows) + "\n", encoding="utf-8")
+    dev_path.write_bytes(("\n".join(json.dumps(r, ensure_ascii=False) for r in dev_rows) + "\n").encode("utf-8"))
+    test_path.write_bytes(("\n".join(json.dumps(r, ensure_ascii=False) for r in test_rows) + "\n").encode("utf-8"))
 
     sha_lines = [
         f"{hashlib.sha256(dev_path.read_bytes()).hexdigest()}  dev.jsonl",
         f"{hashlib.sha256(test_path.read_bytes()).hexdigest()}  test.jsonl",
     ]
-    (target_dir / "splits.sha256").write_text("\n".join(sha_lines) + "\n", encoding="utf-8")
+    (target_dir / "splits.sha256").write_bytes(("\n".join(sha_lines) + "\n").encode("utf-8"))
 
     card = """# CiteRight Golden Evaluation Dataset Card
 

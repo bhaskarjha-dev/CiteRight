@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import re
 from dataclasses import dataclass
 from datetime import date
@@ -175,9 +176,13 @@ def parse_pdf_with_docling(
     link_only: bool = False,
 ) -> ParsedDocumentResult:
     """Parse a PDF using Docling (isolated to offline ingestion) with annexure table auditing."""
-    from docling.datamodel.base_models import InputFormat
-    from docling.datamodel.pipeline_options import PdfPipelineOptions
-    from docling.document_converter import DocumentConverter, PdfFormatOption
+    docling_base = importlib.import_module("docling.datamodel.base_models")
+    docling_opts = importlib.import_module("docling.datamodel.pipeline_options")
+    docling_conv = importlib.import_module("docling.document_converter")
+    InputFormat = docling_base.InputFormat  # noqa: N806
+    PdfPipelineOptions = docling_opts.PdfPipelineOptions  # noqa: N806
+    DocumentConverter = docling_conv.DocumentConverter  # noqa: N806
+    PdfFormatOption = docling_conv.PdfFormatOption  # noqa: N806
 
     pipeline_opts = PdfPipelineOptions()
     pipeline_opts.do_ocr = False

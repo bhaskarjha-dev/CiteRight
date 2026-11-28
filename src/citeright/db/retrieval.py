@@ -54,6 +54,13 @@ def extract_regulatory_refs(query: str) -> list[str]:
     return seen
 
 
+def _build_websearch_or_query(query: str) -> str:
+    """Build disjunctive websearch query so PostgreSQL ts_rank_cd scores natural-language questions cleanly."""
+    tokens = [t for t in re.findall(r"[\w\u0900-\u097F]+", query) if len(t) >= 2 or t.isdigit()]
+    deduped = list(dict.fromkeys(tokens))[:24]
+    return " OR ".join(deduped) if deduped else query.strip()
+
+
 def normalize_query_sha256(query: str) -> str:
     """Compute canonical SHA-256 of whitespace-normalized lowercase query text."""
     normalized = " ".join(query.strip().lower().split())
@@ -252,9 +259,18 @@ class PostgresCorpusStore:
     ) -> list[ClauseCandidate]:
         sql = PG_TEXTSEARCH_RRF_SQL if self._lexical_backend == "pg_textsearch" else HYBRID_RRF_SQL
         use_vector = query_vector if mode in {"hybrid", "dense"} else None
-        use_text = query_text if mode in {"hybrid", "lexical"} else ""
+        if mode in {"hybrid", "lexical"}:
+            use_text = (
+                query_text if self._lexical_backend == "pg_textsearch" else _build_websearch_or_query(query_text)
+            )
+        else:
+            use_text = ""
         vec_literal = "[" + ",".join(f"{x:.6f}" for x in use_vector) + "]" if use_vector else None
-        refs = extract_regulatory_refs(query_text) if mode in {"hybrid", "idref"} else []
+        refs = (
+            list(dict.fromkeys(extract_regulatory_refs(query_text) + extract_clause_suffixes(query_text)))
+            if mode in {"hybrid", "idref"}
+            else []
+        )
         snap = snapshot_tag or self._default_snapshot_tag
 
         conn = cast(

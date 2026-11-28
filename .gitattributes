@@ -1,0 +1,9 @@
+# Enforce LF line endings for hashed evaluation splits, SQL, shell scripts, and Python sources.
+* text=auto
+*.py text eol=lf
+*.sql text eol=lf
+*.sh text eol=lf
+*.jsonl text eol=lf
+*.sha256 text eol=lf
+Makefile text eol=lf
+.github/**/*.yml text eol=lf
