@@ -30,4 +30,4 @@ All figures below trace directly to JSON outputs under `results/` and `evidence.
 
 - Generative LLM answer and judge runs require live provider credentials (`MODE=live`).
 - Live RBI PDF binary downloads from `rbidocs.rbi.org.in` currently present an external anti-bot CAPTCHA page; automated fetching stops cleanly without bypassing, leaving live Docling annexure table verification (`docs/table-audit.md`) at `0 / 0` (`scope_limited`) until public PDFs are supplied locally in `data/raw/`.
-- Cloud Run latency (`scope_limited` offline ASGI `p95 = 0.0036s`) and `<= 15%` billing delta reconciliation require a provisioned personal GCP target, and compliance second-rater agreement stays `withheld_layer2` until completed independently.
+- Cloud Run latency (`scope_limited` offline ASGI `p95 = 0.0017s`) and `<= 15%` billing delta reconciliation require a provisioned personal GCP target, and compliance second-rater agreement stays `withheld_layer2` until completed independently.

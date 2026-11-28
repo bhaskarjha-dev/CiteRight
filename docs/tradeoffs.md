@@ -1,6 +1,6 @@
 # Model Cost and Architecture Trade-offs
 
-List prices from `configs/prices.yaml` (effective `2026-08-20`, 1 USD = 85.00 INR) assuming 1800 input tokens (900 cached), 180 output tokens, and 40 query embedding tokens.
+List prices from `configs/prices.yaml` (effective `2026-11-28`, 1 USD = 85.00 INR) assuming 1800 input tokens (900 cached), 180 output tokens, and 40 query embedding tokens.
 
 | Model | Provider | Free Tier | USD / Answer | INR / Answer | <= 0.50 INR |
 |---|---|---|---:|---:|---|

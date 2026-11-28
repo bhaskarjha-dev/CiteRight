@@ -2,8 +2,8 @@
   "schema_version": "1.0.0",
   "project": "CiteRight",
   "repository": "https://github.com/bhaskarjha-dev/citeright",
-  "generated_at": "2026-08-20T14:40:00+00:00",
-  "commit_sha": "342955874f7f6094a2282a7f8bb51e259ef52ae7",
+  "generated_at": "2026-11-28T06:23:12.931504+00:00",
+  "commit_sha": "c90620b680441aad76c9ae062dd796bd645f9ea0",
   "ci_run_url": null,
   "rows": [
     {
@@ -19,10 +19,10 @@
       "command": "make eval SUITE=probes",
       "repro_minutes": 0.5,
       "repro_cost_inr": 0.0,
-      "date": "2026-08-20",
-      "commit": "196984c",
+      "date": "2026-11-28",
+      "commit": "a478edc",
       "hardware_or_model": "Local CPU / deterministic OIDC RS",
-      "results_path": "results/probes/2026-08-20-196984c/results.json",
+      "results_path": "results/probes/2026-11-28-a478edc/results.json",
       "status": "measured"
     },
     {
@@ -38,10 +38,10 @@
       "command": "make eval SUITE=answer SPLIT=test",
       "repro_minutes": 1.0,
       "repro_cost_inr": 0.0,
-      "date": "2026-08-20",
-      "commit": "196984c",
+      "date": "2026-11-28",
+      "commit": "a478edc",
       "hardware_or_model": "offline-fixture-smoke",
-      "results_path": "results/answer/2026-08-20-196984c/results.json",
+      "results_path": "results/answer/2026-11-28-a478edc/results.json",
       "status": "pending_live_run"
     },
     {
@@ -57,10 +57,10 @@
       "command": "make eval SUITE=answer SPLIT=test",
       "repro_minutes": 1.0,
       "repro_cost_inr": 0.0,
-      "date": "2026-08-20",
-      "commit": "196984c",
+      "date": "2026-11-28",
+      "commit": "a478edc",
       "hardware_or_model": "offline-fixture-smoke",
-      "results_path": "results/answer/2026-08-20-196984c/results.json",
+      "results_path": "results/answer/2026-11-28-a478edc/results.json",
       "status": "pending_live_run"
     },
     {
@@ -76,10 +76,10 @@
       "command": "make eval SUITE=ablation",
       "repro_minutes": 1.0,
       "repro_cost_inr": 0.0,
-      "date": "2026-08-20",
-      "commit": "196984c",
+      "date": "2026-11-28",
+      "commit": "a478edc",
       "hardware_or_model": "Hybrid PG RRF + Reranker",
-      "results_path": "results/ablation/2026-08-20-196984c/results.json",
+      "results_path": "results/ablation/2026-11-28-a478edc/results.json",
       "status": "pending_live_run"
     },
     {
@@ -95,10 +95,10 @@
       "command": "make eval SUITE=indiafinbench",
       "repro_minutes": 1.0,
       "repro_cost_inr": 0.0,
-      "date": "2026-08-20",
-      "commit": "196984c",
+      "date": "2026-11-28",
+      "commit": "a478edc",
       "hardware_or_model": "offline-retrieval-proxy",
-      "results_path": "results/indiafinbench/2026-08-20-196984c/results.json",
+      "results_path": "results/indiafinbench/2026-11-28-a478edc/results.json",
       "status": "pending_live_run"
     },
     {
@@ -114,8 +114,8 @@
       "command": "make data",
       "repro_minutes": 3.0,
       "repro_cost_inr": 0.0,
-      "date": "2026-08-20",
-      "commit": "196984c",
+      "date": "2026-11-28",
+      "commit": "c90620b",
       "hardware_or_model": "Docling 2.x local CPU",
       "results_path": "docs/table-audit.md",
       "status": "scope_limited"
@@ -128,15 +128,15 @@
       "value": 0.0642,
       "ci": null,
       "n": 6,
-      "method": "configs/prices.yaml (2026-08-20)",
+      "method": "configs/prices.yaml (2026-11-28)",
       "verifiability": "V1",
       "command": "make cost",
       "repro_minutes": 0.1,
       "repro_cost_inr": 0.0,
-      "date": "2026-08-20",
-      "commit": "196984c",
+      "date": "2026-11-28",
+      "commit": "a478edc",
       "hardware_or_model": "gemini-3.5-flash-lite",
-      "results_path": "results/cost/2026-08-20-196984c/results.json",
+      "results_path": "results/cost/2026-11-28-a478edc/results.json",
       "status": "measured"
     },
     {
@@ -144,7 +144,7 @@
       "claim": "Warm p95 latency across 1, 4, and 8 concurrent async callers",
       "kind": "latency",
       "metric": "p95 seconds",
-      "value": 0.0036,
+      "value": 0.0017,
       "ci": null,
       "n": 52,
       "method": "Async httpx load sweep (offline_asgi_fixture)",
@@ -152,10 +152,10 @@
       "command": "make bench",
       "repro_minutes": 0.5,
       "repro_cost_inr": 0.0,
-      "date": "2026-08-20",
-      "commit": "196984c",
+      "date": "2026-11-28",
+      "commit": "a478edc",
       "hardware_or_model": "Local ASGI async sweep",
-      "results_path": "results/bench/2026-08-20-196984c/results.json",
+      "results_path": "results/bench/2026-11-28-a478edc/results.json",
       "status": "scope_limited"
     },
     {
