@@ -1,7 +1,7 @@
 # ADR-0004: Custom Official-SDK Router and Exact-Match RLS Cache
 
 - **Status:** Accepted
-- **Date:** 2026-01-05
+- **Date:** 2026-11-28
 
 ## Context
 

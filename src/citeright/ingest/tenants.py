@@ -292,7 +292,7 @@ def build_synthetic_tenants(
     effective_from: date = date(2026, 1, 1),
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     """Build deterministic C1 document, clause, and tenant metadata records for all 5 firms."""
-    now_iso = datetime(2026, 1, 20, 0, 0, tzinfo=UTC).isoformat()
+    now_iso = datetime(2026, 11, 28, 0, 0, tzinfo=UTC).isoformat()
     docs: list[dict[str, Any]] = []
     clauses: list[dict[str, Any]] = []
     tenants_meta: list[dict[str, Any]] = []

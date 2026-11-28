@@ -1,7 +1,7 @@
 # ADR-0002: Lexical Search Backend Parity (`ts_rank_cd` vs `pg_textsearch` BM25)
 
 - **Status:** Accepted
-- **Date:** 2025-11-08
+- **Date:** 2026-11-28
 
 ## Context
 

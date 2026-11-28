@@ -1,7 +1,7 @@
 # ADR-0003: Two-Table Supersession Graph and Fail-Closed PostgreSQL FORCE RLS
 
 - **Status:** Accepted
-- **Date:** 2025-11-29
+- **Date:** 2026-11-28
 
 ## Context
 
