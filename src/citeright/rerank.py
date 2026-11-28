@@ -191,23 +191,33 @@ class OnnxCrossEncoderReranker:
         pad_id = getattr(self, "_pad_id", 1)
         input_names = getattr(self, "_input_names", {"input_ids", "attention_mask"})
         pairs = [(query, _candidate_text_for_rerank(c, contextual=contextual, max_chars=1500)) for c in candidates]
-        flat: list[float] = []
-        batch_size = 16
-        for off in range(0, len(pairs), batch_size):
-            batch_pairs = pairs[off : off + batch_size]
-            encodings = self._tokenizer.encode_batch(batch_pairs)
-            max_len = max(1, max(len(e.ids) for e in encodings))
-            input_ids = np.array([e.ids + [pad_id] * (max_len - len(e.ids)) for e in encodings], dtype=np.int64)
+        encodings = self._tokenizer.encode_batch(pairs)
+        order = sorted(range(len(encodings)), key=lambda idx: len(encodings[idx].ids))
+        flat = [0.0] * len(pairs)
+        batch_size = 8
+        for off in range(0, len(order), batch_size):
+            batch_idx = order[off : off + batch_size]
+            max_len = max(1, max(len(encodings[i].ids) for i in batch_idx))
+            input_ids = np.array(
+                [encodings[i].ids + [pad_id] * (max_len - len(encodings[i].ids)) for i in batch_idx],
+                dtype=np.int64,
+            )
             attention_mask = np.array(
-                [e.attention_mask + [0] * (max_len - len(e.attention_mask)) for e in encodings], dtype=np.int64
+                [
+                    encodings[i].attention_mask + [0] * (max_len - len(encodings[i].attention_mask))
+                    for i in batch_idx
+                ],
+                dtype=np.int64,
             )
             inputs = {"input_ids": input_ids, "attention_mask": attention_mask}
             if "token_type_ids" in input_names:
                 inputs["token_type_ids"] = np.array(
-                    [e.type_ids + [0] * (max_len - len(e.type_ids)) for e in encodings], dtype=np.int64
+                    [encodings[i].type_ids + [0] * (max_len - len(encodings[i].type_ids)) for i in batch_idx],
+                    dtype=np.int64,
                 )
             logits = self._session.run(None, inputs)[0]
-            flat.extend(float(x) for x in logits.reshape(-1).tolist())
+            for orig_i, val in zip(batch_idx, logits.reshape(-1).tolist(), strict=True):
+                flat[orig_i] = float(val)
         _ = (time.perf_counter() - start) * 1000.0
 
         scored = [

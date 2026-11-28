@@ -153,7 +153,8 @@ async def run_answer_eval(
 
     from citeright.api.schemas import AnswerRequest, SearchRequest
 
-    sem = asyncio.Semaphore(2 if mode == "local_gpu" else 1)
+    conc = max(1, int(os.environ.get("CITERIGHT_LOCAL_LLM_CONCURRENCY", "4"))) if mode == "local_gpu" else 1
+    sem = asyncio.Semaphore(conc)
 
     async def eval_one(case: dict[str, Any]) -> dict[str, Any]:
         inp = case["input"]

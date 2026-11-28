@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "indiafinbench",
+  "dataset": "Rajveer-code/IndiaFinBench",
+  "license": "CC-BY-4.0",
+  "split": "test",
+  "mode": "local_gpu",
+  "source_mode": "indiafinbench_cached",
+  "resolved_model": "qwen3-4b-local",
+  "embed_model": "multilingual-e5-base-onnx",
+  "reranker_model": "bge-reranker-base-onnx",
+  "commit": "6cb78cd",
+  "timestamp": "2026-11-28T12:46:30.427678+00:00",
+  "n": 324,
+  "recall_at_5": {
+    "mean": 0.9784,
+    "ci_low": 0.963,
+    "ci_high": 0.9938,
+    "n": 324,
+    "method": "bootstrap_percentile"
+  },
+  "long_context_baseline_recall_at_5": {
+    "mean": 0.9784,
+    "ci_low": 0.963,
+    "ci_high": 0.9938,
+    "n": 324,
+    "method": "bootstrap_percentile"
+  },
+  "accuracy": {
+    "mean": 0.8827,
+    "ci_low": 0.8457,
+    "ci_high": 0.9167,
+    "n": 324,
+    "method": "bootstrap_percentile"
+  },
+  "note": "Evaluated on 324 public Rajveer-code/IndiaFinBench (test) items (CC-BY-4.0) via hybrid+ONNX rerank + qwen3-4b-local generation."
+}

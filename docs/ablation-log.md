@@ -1,6 +1,6 @@
 # Ablation Log
 
-Latest run mode: `local_gpu` | Split: `test` | Timestamp: `2026-11-28T10:26:26.122103+00:00`
+Latest run mode: `local_gpu` | Split: `test` | Timestamp: `2026-11-28T13:58:07.302203+00:00`
 
 | Arm | Recall@5 | 95% CI | Delta vs hybrid_rrf | Delta 95% CI | n |
 |---|---:|---|---:|---|---:|

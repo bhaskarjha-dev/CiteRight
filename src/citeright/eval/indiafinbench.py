@@ -338,17 +338,18 @@ async def evaluate_indiafinbench(
         scopes=("citeright:read",),
     )
 
-    sem = asyncio.Semaphore(2 if mode == "local_gpu" else 1)
+    conc = max(1, int(os.environ.get("CITERIGHT_LOCAL_LLM_CONCURRENCY", "4"))) if mode == "local_gpu" else 1
+    sem = asyncio.Semaphore(conc)
 
     async def eval_row(row: dict[str, Any]) -> tuple[float, float, float, str | None]:
         expected_doc = str(row.get("source_document") or row["id"]).strip()
         q = str(row["question"])
         async with sem:
-            hybrid_resp = await service.search(
+            top_passages, embed_call = await service.retrieve_passages(
                 principal,
-                SearchRequest(query=q, top_k=5, as_of=date(2026, 6, 1)),
-                mode="hybrid",
-                use_reranker=True,
+                q,
+                as_of=date(2026, 6, 1),
+                top_k=5,
             )
             dense_resp = await service.search(
                 principal,
@@ -356,13 +357,13 @@ async def evaluate_indiafinbench(
                 mode="dense",
                 use_reranker=False,
             )
-            h_docs = [r.doc_id for r in hybrid_resp.results[:5]]
+            h_docs = [r.doc_id for r in top_passages[:5]]
             d_docs = [r.doc_id for r in dense_resp.results[:5]]
             r5_hit = 1.0 if expected_doc in h_docs else 0.0
             lc_hit = 1.0 if expected_doc in d_docs else 0.0
 
             if is_stub:
-                top_snip = hybrid_resp.results[0].snippet.lower() if hybrid_resp.results else ""
+                top_snip = top_passages[0].text[:400].lower() if top_passages else ""
                 ref_tokens = [tok for tok in str(row["reference_answer"]).lower().split() if len(tok) > 2][:6]
                 matched = bool(ref_tokens) and sum(1 for t in ref_tokens if t in top_snip) >= max(
                     1, len(ref_tokens) // 2
@@ -373,6 +374,7 @@ async def evaluate_indiafinbench(
                 principal,
                 AnswerRequest(question=q, as_of=date(2026, 6, 1)),
                 model_alias=model_alias,
+                pre_retrieved=(top_passages, embed_call),
             )
             cited_docs = {c.doc_id for c in ans_resp.citations}
             ans_ok = (not ans_resp.refused) and _ifb_answer_matches(ans_resp.answer, str(row["reference_answer"]))

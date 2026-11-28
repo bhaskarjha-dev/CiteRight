@@ -37,7 +37,7 @@ This fetches non-CAPTCHA official RBI HTML Master Directions, non-CAPTCHA public
 
 ## 4. Start the Local GPU OpenAI-Compatible Server
 
-Launch `llama-server` with CUDA offload (`-ngl 99`), bounded slot count (`-np 2 -c 8192`), and thinking suppressed for deterministic JSON schema generation:
+Launch `llama-server` with CUDA offload (`-ngl 99`), FlashAttention (`-fa on`), bounded slot count (`-np 2 -c 8192`, tuned for 12 GB VRAM GPUs such as RTX 3500 Ada), and thinking suppressed for deterministic JSON schema generation:
 
 ### Windows PowerShell
 
@@ -45,7 +45,7 @@ Launch `llama-server` with CUDA offload (`-ngl 99`), bounded slot count (`-np 2 
 llama-server.exe `
   -m "$env:LOCALAPPDATA\citeright\models\llm\Qwen3-4B-Q4_K_M.gguf" `
   -ngl 99 --host 127.0.0.1 --port 8089 `
-  -c 8192 -np 2 --reasoning off --reasoning-budget 0
+  -c 8192 -np 2 -fa on --reasoning off --reasoning-budget 0
 ```
 
 ### Linux / macOS
@@ -54,14 +54,14 @@ llama-server.exe `
 llama-server \
   -m "$HOME/.cache/citeright/models/llm/Qwen3-4B-Q4_K_M.gguf" \
   -ngl 99 --host 127.0.0.1 --port 8089 \
-  -c 8192 -np 2 --reasoning off --reasoning-budget 0
+  -c 8192 -np 2 -fa on --reasoning off --reasoning-budget 0
 ```
 
 Wait until `http://127.0.0.1:8089/health` returns `{"status":"ok"}`.
 
 ## 5. Run Full Neural & GPU Evaluation Suites
 
-Note: keep `OMP_NUM_THREADS=4` and `OPENBLAS_NUM_THREADS=2` on high-core laptops when running PyTorch/NumPy alongside `llama-server`. First execution caches 768-dim ONNX embeddings under `data/cache/embeddings/`. On a fresh clone, `--mode local_gpu` also automatically fetches and caches `Rajveer-code/IndiaFinBench` (`n=324`).
+Set `CITERIGHT_LOCAL_LLM_CONCURRENCY=2` to match `-np 2` on 12 GB VRAM GPUs (or `4` when running `-np 4` on >=16 GB VRAM). Leave `OMP_NUM_THREADS` unset on high-core laptops so ONNX Runtime CPU embedding/reranking runs at full multi-core throughput (capping `OMP_NUM_THREADS=4` throttled `multilingual-e5-base-onnx` latency from `17.2 ms` to `311.7 ms` in benchmarking on a 32-thread Core i9-13950HX). First execution caches 768-dim ONNX embeddings under `data/cache/embeddings/`. On a fresh clone, `--mode local_gpu` also automatically fetches and caches `Rajveer-code/IndiaFinBench` (`n=324`).
 
 ```bash
 uv run python -m citeright.cli eval --suite ablation --split test --mode local_gpu
@@ -74,4 +74,4 @@ uv run python -m citeright.cli evidence
 uv run python -m citeright.cli gate
 ```
 
-After verifying `gate` and `make check`, commit updated `results/`, `evidence.json`, `docs/ablation-log.md`, `docs/tradeoffs.md`, and `README.md`.
+After verifying `gate` and `make check`, shut down `llama-server`, then commit updated `results/`, `evidence.json`, `docs/ablation-log.md`, `docs/tradeoffs.md`, and `README.md`.

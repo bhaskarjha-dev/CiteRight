@@ -10,6 +10,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any, LiteralString, Protocol, cast
 
+import numpy as np
 import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
@@ -589,14 +590,94 @@ class InMemoryCorpusStore:
         self._snapshot_tag = snapshot_tag
         self._exact_cache: dict[tuple[str, str, str, str, str, str, str], dict[str, Any]] = {}
         self._df: dict[str, int] = {}
+        self._lower_text: list[str] = []
+        self._lower_hyb: list[str] = []
+        self._lower_ctx: list[str] = []
+        self._tf_text: list[dict[str, int]] = []
+        self._tf_hyb: list[dict[str, int]] = []
+        self._tf_ctx: list[dict[str, int]] = []
+        self._dl_text: list[int] = []
+        self._dl_hyb: list[int] = []
+        self._dl_ctx: list[int] = []
+        self._idref_keys: list[frozenset[str]] = []
+
+        def _count_tokens(text: str) -> tuple[dict[str, int], int]:
+            toks = re.findall(r"[\w\u0900-\u097F]+", text)
+            tf: dict[str, int] = {}
+            for tok in toks:
+                tf[tok] = tf.get(tok, 0) + 1
+            return tf, max(1, len(toks))
+
         total_len = 0
         for c in clauses:
-            toks = set(re.findall(r"[\w\u0900-\u097F]+", c.text.lower()))
+            t_low = c.text.lower()
+            h_low = f"{c.clause_id} {' '.join(c.heading_path)} {c.text}".lower()
+            ctx_low = contextualize_clause_text(c).lower()
+            self._lower_text.append(t_low)
+            self._lower_hyb.append(h_low)
+            self._lower_ctx.append(ctx_low)
+
+            tf_t, dl_t = _count_tokens(t_low)
+            tf_h, dl_h = _count_tokens(h_low)
+            tf_c, dl_c = _count_tokens(ctx_low)
+            self._tf_text.append(tf_t)
+            self._tf_hyb.append(tf_h)
+            self._tf_ctx.append(tf_c)
+            self._dl_text.append(dl_t)
+            self._dl_hyb.append(dl_h)
+            self._dl_ctx.append(dl_c)
+
+            self._idref_keys.append(
+                frozenset(
+                    {
+                        c.clause_id.lower(),
+                        c.doc_id.lower(),
+                        c.official_ref.lower(),
+                        *(r.lower() for r in c.official_refs),
+                    }
+                )
+            )
             total_len += max(1, len(c.text.split()))
-            for tok in toks:
+            for tok in tf_t:
                 if len(tok) > 1:
                     self._df[tok] = self._df.get(tok, 0) + 1
         self._avg_dl = total_len / max(1, len(clauses))
+
+        raw_dim = next((len(c.embedding) for c in clauses if c.embedding), 0)
+        ctx_dim = next(
+            (
+                len(c.contextual_embedding or c.embedding)
+                for c in clauses
+                if (c.contextual_embedding or c.embedding)
+            ),
+            0,
+        )
+        self._raw_emb_norm: np.ndarray | None = None
+        self._raw_has_vec: list[bool] = [False] * len(clauses)
+        if raw_dim > 0:
+            raw_mat = np.zeros((len(clauses), raw_dim), dtype=np.float64)
+            for i, c in enumerate(clauses):
+                if c.embedding and len(c.embedding) == raw_dim:
+                    arr = np.asarray(c.embedding, dtype=np.float64)
+                    nrm = float(np.linalg.norm(arr))
+                    if nrm > 0.0:
+                        raw_mat[i] = arr / nrm
+                        self._raw_has_vec[i] = True
+            self._raw_emb_norm = raw_mat
+
+        self._ctx_emb_norm: np.ndarray | None = None
+        self._ctx_has_vec: list[bool] = [False] * len(clauses)
+        if ctx_dim > 0:
+            ctx_mat = np.zeros((len(clauses), ctx_dim), dtype=np.float64)
+            for i, c in enumerate(clauses):
+                vec = c.contextual_embedding or c.embedding
+                if vec and len(vec) == ctx_dim:
+                    arr = np.asarray(vec, dtype=np.float64)
+                    nrm = float(np.linalg.norm(arr))
+                    if nrm > 0.0:
+                        ctx_mat[i] = arr / nrm
+                        self._ctx_has_vec[i] = True
+            self._ctx_emb_norm = ctx_mat
 
     @staticmethod
     def _visible(row_tenant: str, row_acl: tuple[str, ...], tenant_id: str, acl: tuple[str, ...]) -> bool:
@@ -630,8 +711,9 @@ class InMemoryCorpusStore:
         lexical_scoring: str | None = None,
         contextual: bool = False,
     ) -> list[ClauseCandidate]:
+        eligible_idx: list[int] = []
         eligible: list[InMemoryClauseRecord] = []
-        for c in self._clauses:
+        for idx, c in enumerate(self._clauses):
             if not self._visible(c.tenant_id, c.acl, tenant_id, acl_groups):
                 continue
             if not include_superseded and not self._in_force(c.effective_from, c.superseded_on, as_of):
@@ -640,40 +722,42 @@ class InMemoryCorpusStore:
                 continue
             if c.doc_id in exclude_doc_ids or c.clause_id in exclude_clause_ids:
                 continue
+            eligible_idx.append(idx)
             eligible.append(c)
 
         use_bm25 = (lexical_scoring or "").lower() in {"bm25", "pg_textsearch"}
         q_tokens = [t for t in re.findall(r"[\w\u0900-\u097F]+", query_text.lower()) if len(t) > 1]
+        uniq_q_tokens = list(dict.fromkeys(q_tokens))
         lex_ranked: list[tuple[float, InMemoryClauseRecord]] = []
         n_docs = max(1, len(self._clauses))
         if mode in {"hybrid", "lexical"} and q_tokens:
             k1 = 1.2
             b = 0.75
-            for c in eligible:
-                if contextual:
-                    hay_str = contextualize_clause_text(c).lower()
-                elif mode == "lexical":
-                    hay_str = c.text.lower()
-                else:
-                    hay_str = f"{c.clause_id} {' '.join(c.heading_path)} {c.text}".lower()
-                doc_tokens = re.findall(r"[\w\u0900-\u097F]+", hay_str)
-                dl = max(1, len(doc_tokens))
+            if contextual:
+                hay_strs, tf_maps, dls = self._lower_ctx, self._tf_ctx, self._dl_ctx
+            elif mode == "lexical":
+                hay_strs, tf_maps, dls = self._lower_text, self._tf_text, self._dl_text
+            else:
+                hay_strs, tf_maps, dls = self._lower_hyb, self._tf_hyb, self._dl_hyb
+
+            idf_cache = {
+                tok: math.log(1.0 + (n_docs - self._df.get(tok, 1) + 0.5) / (self._df.get(tok, 1) + 0.5))
+                for tok in uniq_q_tokens
+            }
+            for idx, c in zip(eligible_idx, eligible, strict=True):
+                dl = dls[idx]
                 if use_bm25:
-                    tf_map: dict[str, int] = {}
-                    for dt in doc_tokens:
-                        tf_map[dt] = tf_map.get(dt, 0) + 1
+                    tf_map = tf_maps[idx]
                     score = 0.0
-                    for tok in dict.fromkeys(q_tokens):
+                    dl_factor = k1 * (1.0 - b + b * (dl / max(1.0, self._avg_dl)))
+                    for tok in uniq_q_tokens:
                         tf = tf_map.get(tok, 0)
-                        if tf <= 0:
-                            continue
-                        df = self._df.get(tok, 1)
-                        idf = math.log(1.0 + (n_docs - df + 0.5) / (df + 0.5))
-                        denom = tf + k1 * (1.0 - b + b * (dl / max(1.0, self._avg_dl)))
-                        score += idf * ((tf * (k1 + 1.0)) / max(1e-9, denom))
+                        if tf > 0:
+                            score += idf_cache[tok] * ((tf * (k1 + 1.0)) / max(1e-9, tf + dl_factor))
                     if score > 0.0:
                         lex_ranked.append((score, c))
                 else:
+                    hay_str = hay_strs[idx]
                     hits = sum(hay_str.count(tok) for tok in q_tokens)
                     if hits > 0:
                         score = hits / (1.0 + math.log1p(dl))
@@ -681,24 +765,32 @@ class InMemoryCorpusStore:
             lex_ranked.sort(key=lambda item: (-item[0], -item[1].effective_from.toordinal(), item[1].clause_id))
 
         dense_ranked: list[tuple[float, InMemoryClauseRecord]] = []
-        if mode in {"hybrid", "dense"} and query_vector:
-            for c in eligible:
-                vec = (c.contextual_embedding or c.embedding) if contextual else c.embedding
-                if vec:
-                    dense_ranked.append((_cosine_sim(query_vector, vec), c))
+        if mode in {"hybrid", "dense"} and query_vector and eligible_idx:
+            emb_mat = self._ctx_emb_norm if contextual else self._raw_emb_norm
+            has_vec = self._ctx_has_vec if contextual else self._raw_has_vec
+            if emb_mat is not None and len(query_vector) == emb_mat.shape[1]:
+                q_arr = np.asarray(query_vector, dtype=np.float64)
+                q_norm = float(np.linalg.norm(q_arr))
+                if q_norm > 0.0:
+                    q_unit = q_arr / q_norm
+                    vec_indices = [idx for idx in eligible_idx if has_vec[idx]]
+                    if vec_indices:
+                        sims = (emb_mat[vec_indices] @ q_unit).tolist()
+                        dense_ranked = [
+                            (float(sim), self._clauses[idx]) for idx, sim in zip(vec_indices, sims, strict=True)
+                        ]
+            else:
+                for c in eligible:
+                    vec = (c.contextual_embedding or c.embedding) if contextual else c.embedding
+                    if vec:
+                        dense_ranked.append((_cosine_sim(query_vector, vec), c))
             dense_ranked.sort(key=lambda item: (-item[0], -item[1].effective_from.toordinal(), item[1].clause_id))
 
         refs = {r.lower() for r in extract_regulatory_refs(query_text)}
         id_ranked: list[InMemoryClauseRecord] = []
         if mode in {"hybrid", "idref"} and refs:
-            for c in eligible:
-                candidates = {
-                    c.clause_id.lower(),
-                    c.doc_id.lower(),
-                    c.official_ref.lower(),
-                    *(r.lower() for r in c.official_refs),
-                }
-                if refs & candidates:
+            for idx, c in zip(eligible_idx, eligible, strict=True):
+                if refs & self._idref_keys[idx]:
                     id_ranked.append(c)
             id_ranked.sort(key=lambda item: (-item.effective_from.toordinal(), item.clause_id))
 

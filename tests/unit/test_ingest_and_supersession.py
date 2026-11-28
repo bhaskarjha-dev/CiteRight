@@ -17,7 +17,7 @@ from citeright.ingest.fetcher import BlockedByAntiBotError, NonPdfResponseError,
 from citeright.ingest.parser import chunk_markdown_to_clauses, make_doc_id
 from citeright.ingest.supersession import LineageEdge, build_clause_versions, extract_lineage_hints
 from citeright.ingest.tenants import FIRM_SPECS, build_synthetic_tenants
-from citeright.rag.service import _has_unmatched_explicit_identifier
+from citeright.rag.service import _apply_script_affinity, _has_unmatched_explicit_identifier
 from citeright.rag.validator import DraftCitation, RefusalCode, validate_answer_citations
 
 
@@ -229,3 +229,86 @@ async def test_fetcher_blocks_captcha_and_non_pdf_responses(tmp_path: Path) -> N
             await fetcher.fetch_bytes("https://example.test/not-a-pdf.pdf", filename="not-a-pdf.pdf")
     assert not (tmp_path / "raw/blocked.pdf").exists()
     assert not (tmp_path / "raw/not-a-pdf.pdf").exists()
+
+
+def test_validator_quote_recovery_and_script_affinity() -> None:
+    en_cand = ClauseCandidate(
+        clause_version_id="rbi-md-dor-digital-lending-2025-05-08#12.1@2025-05-08",
+        clause_id="rbi-md-dor-digital-lending-2025-05-08#12.1",
+        doc_id="rbi-md-dor-digital-lending-2025-05-08",
+        doc_title="Digital Lending Directions",
+        issuer="RBI",
+        official_ref="DOR.RRC.REC.302/2025-26",
+        version=date(2025, 5, 8),
+        effective_from=date(2025, 5, 8),
+        superseded_on=None,
+        applies_to=("nbfc",),
+        heading_path=("Digital Lending", "Default Loss Guarantee"),
+        page_start=12,
+        page_end=12,
+        char_start=0,
+        char_end=140,
+        text="Default Loss Guarantee cover accepted from an LSP shall not exceed five percent of the total loan portfolio.",
+        text_sha256="d" * 64,
+        link_only=False,
+        source_url="https://www.rbi.org.in/dlg.html",
+        tenant_id="public",
+        classification="public",
+        rrf_score=0.9,
+    )
+    hi_cand = ClauseCandidate(
+        clause_version_id="rbi-md-hi-dlg-2025-05-08#12.1.hi@2025-05-08",
+        clause_id="rbi-md-hi-dlg-2025-05-08#12.1.hi",
+        doc_id="rbi-md-hi-dlg-2025-05-08",
+        doc_title="डिजिटल ऋण दिशानिर्देश",
+        issuer="RBI",
+        official_ref="DOR/DLG/2025-26/HI",
+        version=date(2025, 5, 8),
+        effective_from=date(2025, 5, 8),
+        superseded_on=None,
+        applies_to=("nbfc",),
+        heading_path=("डिजिटल ऋण",),
+        page_start=12,
+        page_end=12,
+        char_start=0,
+        char_end=120,
+        text="डिफॉल्ट लॉस गारंटी (DLG) कुल संवितरित ऋण पोर्टफोलियो के पांच प्रतिशत से अधिक नहीं हो सकती।",
+        text_sha256="e" * 64,
+        link_only=False,
+        source_url="https://www.rbi.org.in/hindi/dlg.html",
+        tenant_id="public",
+        classification="public",
+        rrf_score=0.95,
+    )
+
+    en_only = _apply_script_affinity("What is the maximum DLG limit?", [hi_cand, en_cand], top_k=5)
+    assert [c.clause_id for c in en_only] == [en_cand.clause_id]
+
+    hi_first = _apply_script_affinity("डिफॉल्ट लॉस गारंटी सीमा क्या है?", [en_cand, hi_cand], top_k=5)
+    assert hi_first[0].clause_id == hi_cand.clause_id
+
+    rescued = validate_answer_citations(
+        draft_answer="Default Loss Guarantee cover is capped at five percent.",
+        draft_citations=[
+            DraftCitation(
+                doc_id="rbi-md-digital-lending-2025-05-08",
+                clause_id="rbi-md-digital-lending-2025-05-08#12.1",
+                quote="Default Loss Guarantee cover accepted from an LSP shall not exceed five percent",
+            )
+        ],
+        refused_by_model=False,
+        model_refusal_code=None,
+        authorized_candidates=[en_cand],
+    )
+    assert rescued.refused is False
+    assert rescued.citations[0].clause_id == en_cand.clause_id
+
+    short_fake = validate_answer_citations(
+        draft_answer="Hallucinated short quote.",
+        draft_citations=[DraftCitation(doc_id="wrong-doc", clause_id="wrong#99", quote="five percent")],
+        refused_by_model=False,
+        model_refusal_code=None,
+        authorized_candidates=[en_cand],
+    )
+    assert short_fake.refused is True
+    assert short_fake.refusal_code == RefusalCode.CITATION_VERIFICATION_FAILED

@@ -59,6 +59,28 @@ def _normalize_ws(text: str) -> str:
     return " ".join(text.split()).lower()
 
 
+def _match_candidate_by_quote(
+    draft: DraftCitation,
+    authorized_candidates: list[ClauseCandidate],
+    sfx: str,
+) -> ClauseCandidate | None:
+    """Resolve minor doc_id prefix typos only when a verbatim authorized quote unambiguously matches."""
+    norm_quote = _normalize_ws(draft.quote)
+    if len(norm_quote) < 24:
+        return None
+    exact_quote_cands = [
+        c for c in authorized_candidates if not c.link_only and norm_quote in _normalize_ws(c.text)
+    ]
+    if not exact_quote_cands:
+        return None
+    same_suffix = [c for c in exact_quote_cands if c.clause_id.split("#", 1)[-1] == sfx]
+    if len(same_suffix) == 1:
+        return same_suffix[0]
+    if len(exact_quote_cands) == 1:
+        return exact_quote_cands[0]
+    return None
+
+
 def validate_answer_citations(
     *,
     draft_answer: str,
@@ -106,12 +128,14 @@ def validate_answer_citations(
     seen_keys: set[tuple[str, str]] = set()
 
     for draft in draft_citations:
+        sfx = draft.clause_id.split("#", 1)[-1]
         cand = (
             by_key.get((draft.doc_id, draft.clause_id))
             or by_doc_suffix.get((draft.doc_id, draft.clause_id))
             or by_key.get((draft.doc_id, f"{draft.doc_id}#{draft.clause_id}"))
             or by_clause.get(draft.clause_id)
             or by_suffix_unique.get(draft.clause_id)
+            or _match_candidate_by_quote(draft, authorized_candidates, sfx)
         )
         if cand is None:
             continue

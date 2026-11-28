@@ -8,7 +8,7 @@ from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from citeright.api.schemas import (
     AnswerCitation,
@@ -33,11 +33,14 @@ from citeright.rag.validator import DraftCitation, validate_answer_citations
 from citeright.rerank import LexicalOverlapReranker, OnnxCrossEncoderReranker, Reranker, build_reranker
 
 SYSTEM_PROMPT = (
-    "You are CiteRight, a regulatory compliance assistant for Indian financial regulation. "
-    "Answer concisely (1-3 sentences) strictly from the authorized CONTEXT_PASSAGES provided below for the requested as_of date. "
-    "Cite 1-2 directly supporting passages with exact doc_id, full clause_id (doc_id#suffix as shown in the bracket header), "
-    "and a short verbatim substring quote (under 220 characters) from CONTEXT_PASSAGES. "
-    "If the passages do not support an answer, set refused=true with refusal_code='insufficient_evidence'."
+    "You are CiteRight, a regulatory compliance assistant for Indian and international financial regulation. "
+    "First write a concise answer (1-3 sentences) strictly from the matching passage in CONTEXT_PASSAGES "
+    "for the requested as_of date, matching the question's language (English or Hindi). "
+    "Match the exact jurisdiction, document title, section heading, and subject entity rather than an adjacent subsection. "
+    "Set refused=false and refusal_code=null when CONTEXT_PASSAGES support the answer; only set refused=true with "
+    "refusal_code='insufficient_evidence' and citations=[] if CONTEXT_PASSAGES do not support an answer. "
+    "Then populate citations with 1-2 directly supporting passages from CONTEXT_PASSAGES that prove the answer, "
+    "copying exact doc_id, full clause_id (doc_id#suffix as shown in the bracket header), and a short verbatim quote (< 220 chars)."
 )
 
 
@@ -49,9 +52,31 @@ class _DraftCitationModel(BaseModel):
 
 class _ModelStructuredAnswer(BaseModel):
     answer: str
-    citations: list[_DraftCitationModel] = Field(default_factory=list)
-    refused: bool = False
-    refusal_code: str | None = None
+    refused: bool
+    refusal_code: str | None
+    citations: list[_DraftCitationModel]
+
+
+def _has_devanagari(text: str) -> bool:
+    return any("\u0900" <= ch <= "\u097f" for ch in text)
+
+
+def _is_hindi_clause(cand: ClauseCandidate) -> bool:
+    return _has_devanagari(cand.text) or cand.clause_id.endswith(".hi") or "-hi-" in cand.doc_id
+
+
+def _apply_script_affinity(query: str, candidates: list[ClauseCandidate], top_k: int) -> list[ClauseCandidate]:
+    """Keep query and passage script aligned so parallel Hindi/English translations do not displace primary hits."""
+    if not candidates:
+        return []
+    wants_hindi = _has_devanagari(query) or "hindi" in query.lower() or "हिन्दी" in query
+    if wants_hindi:
+        hi = [c for c in candidates if _is_hindi_clause(c)]
+        other = [c for c in candidates if not _is_hindi_clause(c)]
+        ordered = hi + other if _has_devanagari(query) and hi else candidates
+        return ordered[:top_k]
+    non_hi = [c for c in candidates if not _is_hindi_clause(c)]
+    return (non_hi if non_hi else candidates)[:top_k]
 
 
 class CiteRightService:
@@ -70,6 +95,71 @@ class CiteRightService:
         self.settings = settings or Settings()
         self.reranker = reranker or build_reranker(self.settings.rerank_backend)
 
+    async def _retrieve_ranked(
+        self,
+        principal: Principal,
+        query_text: str,
+        *,
+        as_of: date,
+        top_k: int,
+        applies_to: str | None = None,
+        include_superseded: bool = False,
+        exclude_doc_ids: tuple[str, ...] = (),
+        exclude_clause_ids: tuple[str, ...] = (),
+        snapshot_tag: str | None = None,
+        mode: str = "hybrid",
+        use_reranker: bool = True,
+        lexical_scoring: str | None = None,
+        contextual: bool = True,
+        run_id: str | None = None,
+    ) -> tuple[list[ClauseCandidate], Any | None, str, str]:
+        """Run permission-first retrieval, optional cross-encoder rerank, and script affinity ordering."""
+        snap = snapshot_tag or self.settings.snapshot_tag
+        trace_id = run_id or self.router.telemetry.current_trace_id()
+        if trace_id == "0" * 32:
+            trace_id = uuid.uuid4().hex
+
+        q_vec: list[float] | None = None
+        embed_call: Any | None = None
+        if mode in {"hybrid", "dense"}:
+            vecs, embed_call = await self.router.embed_texts(
+                [query_text],
+                tenant_id=principal.tenant_id,
+                run_id=trace_id,
+            )
+            q_vec = vecs[0] if vecs else None
+
+        pool_k = max(28, top_k * 5) if use_reranker else max(20, top_k * 4)
+        candidates = await self.store.search_hybrid(
+            tenant_id=principal.tenant_id,
+            acl_groups=principal.acl_groups,
+            query_text=query_text,
+            query_vector=q_vec,
+            as_of=as_of,
+            top_k=pool_k,
+            applies_to=applies_to,
+            include_superseded=include_superseded,
+            exclude_doc_ids=exclude_doc_ids,
+            exclude_clause_ids=exclude_clause_ids,
+            snapshot_tag=snap,
+            mode=mode,
+            lexical_scoring=lexical_scoring,
+            contextual=contextual,
+        )
+
+        if use_reranker and candidates:
+            # Rerank the full candidate pool so script affinity never starves top_k.
+            rerank_k = len(candidates)
+            if contextual and isinstance(self.reranker, (LexicalOverlapReranker, OnnxCrossEncoderReranker)):
+                reranked = await self.reranker.rerank(query_text, candidates, top_k=rerank_k, contextual=True)
+            else:
+                reranked = await self.reranker.rerank(query_text, candidates, top_k=rerank_k)
+            ranked = _apply_script_affinity(query_text, reranked, top_k=top_k)
+        else:
+            ranked = candidates[:top_k]
+
+        return ranked, embed_call, snap, trace_id
+
     async def search(
         self,
         principal: Principal,
@@ -78,48 +168,25 @@ class CiteRightService:
         mode: str = "hybrid",
         use_reranker: bool = True,
         lexical_scoring: str | None = None,
-        contextual: bool = False,
+        contextual: bool = True,
     ) -> SearchResponse:
         """Execute permission-first hybrid RRF retrieval and optional reranking."""
         as_of = req.as_of or date.today()
-        snap = req.snapshot_tag or self.settings.snapshot_tag
-        trace_id = self.router.telemetry.current_trace_id()
-        if trace_id == "0" * 32:
-            trace_id = uuid.uuid4().hex
-
-        q_vec: list[float] | None = None
-        if mode in {"hybrid", "dense"}:
-            vecs, _ = await self.router.embed_texts(
-                [req.query],
-                tenant_id=principal.tenant_id,
-                run_id=trace_id,
-            )
-            q_vec = vecs[0] if vecs else None
-
-        candidates = await self.store.search_hybrid(
-            tenant_id=principal.tenant_id,
-            acl_groups=principal.acl_groups,
-            query_text=req.query,
-            query_vector=q_vec,
+        ranked, _, snap, trace_id = await self._retrieve_ranked(
+            principal,
+            req.query,
             as_of=as_of,
-            top_k=max(20, req.top_k * 4),
+            top_k=req.top_k,
             applies_to=req.applies_to,
             include_superseded=req.include_superseded,
             exclude_doc_ids=tuple(req.exclude_doc_ids),
             exclude_clause_ids=tuple(req.exclude_clause_ids),
-            snapshot_tag=snap,
+            snapshot_tag=req.snapshot_tag,
             mode=mode,
+            use_reranker=use_reranker,
             lexical_scoring=lexical_scoring,
             contextual=contextual,
         )
-
-        if use_reranker and candidates:
-            if contextual and isinstance(self.reranker, (LexicalOverlapReranker, OnnxCrossEncoderReranker)):
-                ranked = await self.reranker.rerank(req.query, candidates, top_k=req.top_k, contextual=True)
-            else:
-                ranked = await self.reranker.rerank(req.query, candidates, top_k=req.top_k)
-        else:
-            ranked = candidates[: req.top_k]
 
         items = [
             SearchResultItem(
@@ -142,12 +209,38 @@ class CiteRightService:
         ]
         return SearchResponse(snapshot_tag=snap, trace_id=trace_id, results=items)
 
+    async def retrieve_passages(
+        self,
+        principal: Principal,
+        query_text: str,
+        *,
+        as_of: date,
+        top_k: int = 5,
+        applies_to: str | None = None,
+        snapshot_tag: str | None = None,
+        run_id: str | None = None,
+        contextual: bool = True,
+    ) -> tuple[list[ClauseCandidate], Any]:
+        """Execute permission-first embed + hybrid RRF + cross-encoder rerank once."""
+        ranked, embed_call, _, _ = await self._retrieve_ranked(
+            principal,
+            query_text,
+            as_of=as_of,
+            top_k=top_k,
+            applies_to=applies_to,
+            snapshot_tag=snapshot_tag,
+            contextual=contextual,
+            run_id=run_id,
+        )
+        return ranked, embed_call
+
     async def answer(
         self,
         principal: Principal,
         req: AnswerRequest,
         *,
         model_alias: str | None = None,
+        pre_retrieved: tuple[list[ClauseCandidate], Any] | None = None,
     ) -> AnswerResponse:
         """Return a cited asOf answer or enumerated refusal with exact-match RLS cache."""
         active_alias = model_alias or self.settings.default_model_alias
@@ -171,24 +264,18 @@ class CiteRightService:
             cached["usage"]["latency_ms"] = round((time.perf_counter() - start) * 1000.0, 2)
             return AnswerResponse.model_validate(cached)
 
-        vecs, embed_call = await self.router.embed_texts(
-            [req.question],
-            tenant_id=principal.tenant_id,
-            run_id=trace_id,
-        )
-        q_vec = vecs[0] if vecs else None
-
-        candidates = await self.store.search_hybrid(
-            tenant_id=principal.tenant_id,
-            acl_groups=principal.acl_groups,
-            query_text=req.question,
-            query_vector=q_vec,
-            as_of=as_of,
-            top_k=20,
-            applies_to=req.applies_to,
-            snapshot_tag=snap,
-        )
-        top_passages = await self.reranker.rerank(req.question, candidates, top_k=5)
+        if pre_retrieved is not None:
+            top_passages, embed_call = pre_retrieved
+        else:
+            top_passages, embed_call = await self.retrieve_passages(
+                principal,
+                req.question,
+                as_of=as_of,
+                top_k=5,
+                applies_to=req.applies_to,
+                snapshot_tag=snap,
+                run_id=trace_id,
+            )
 
         if not top_passages or _has_unmatched_explicit_identifier(req.question, top_passages):
             total_ms = round((time.perf_counter() - start) * 1000.0, 2)
@@ -472,11 +559,38 @@ def _parse_since_date(since: str) -> date:
         return date(2020, 1, 1)
 
 
+def _extract_relevant_excerpt(question: str, flat_text: str, max_chars: int) -> str:
+    if len(flat_text) <= max_chars:
+        return flat_text
+    q_terms = [tok.lower() for tok in question.split() if len(tok) > 3]
+    best_idx = 0
+    if q_terms:
+        low = flat_text.lower()
+        positions = [low.find(t, max_chars // 2) for t in q_terms]
+        positions = [pos for pos in positions if pos >= 0]
+        if positions:
+            best_idx = max(0, min(positions) - 180)
+    if best_idx > 0:
+        head_len = min(450, max_chars // 2)
+        tail_len = max_chars - head_len - 5
+        return f"{flat_text[:head_len].rstrip()} ... {flat_text[best_idx : best_idx + tail_len]}"
+    return flat_text[:max_chars]
+
+
 def _format_rag_prompt(question: str, as_of: date, passages: list[ClauseCandidate]) -> str:
     ctx_lines: list[str] = []
     for p in passages:
         flat_text = p.text.replace("\n", " ")
-        max_chars = 620 if any("\u0900" <= ch <= "\u097f" for ch in flat_text) else 1100
-        body = f"SEBI LINK-ONLY METADATA ({p.source_url}): {p.doc_title}" if p.link_only else flat_text[:max_chars]
-        ctx_lines.append(f"[{p.doc_id} | {p.clause_id} | effective {p.effective_from}] :: {body}")
+        max_chars = 620 if _has_devanagari(flat_text) else 1250
+        body = (
+            f"SEBI LINK-ONLY METADATA ({p.source_url}): {p.doc_title}"
+            if p.link_only
+            else _extract_relevant_excerpt(question, flat_text, max_chars)
+        )
+        heads = " > ".join(p.heading_path).replace("|", "/") if p.heading_path else ""
+        sec_part = f" | section {heads}" if heads else ""
+        title_clean = p.doc_title.replace("|", "/")
+        ctx_lines.append(
+            f"[{p.doc_id} | {p.clause_id} | {title_clean}{sec_part} | ref {p.official_ref} | effective {p.effective_from}] :: {body}"
+        )
     return f"AS_OF_DATE: {as_of.isoformat()}\nQUESTION: {question}\n\nCONTEXT_PASSAGES:\n" + "\n".join(ctx_lines)
