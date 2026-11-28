@@ -28,6 +28,11 @@ LANGUAGE sql STABLE AS $$
     END;
 $$;
 
+CREATE OR REPLACE FUNCTION citeright.immutable_array_join(arr TEXT[], sep TEXT) RETURNS TEXT
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
+    SELECT array_to_string(arr, sep);
+$$;
+
 CREATE OR REPLACE FUNCTION citeright.is_row_visible(row_tenant TEXT, row_acl TEXT[]) RETURNS BOOLEAN
 LANGUAGE sql STABLE AS $$
     SELECT (
@@ -41,3 +46,5 @@ LANGUAGE sql STABLE AS $$
         )
     );
 $$;
+
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA citeright TO citeright_app;

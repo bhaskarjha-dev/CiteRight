@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS clause_versions (
     ts_vector TSVECTOR GENERATED ALWAYS AS (
         to_tsvector(
             'simple',
-            coalesce(clause_id, '') || ' ' || array_to_string(heading_path, ' ') || ' ' || text
+            coalesce(clause_id, '') || ' ' || coalesce(citeright.immutable_array_join(heading_path, ' '), '') || ' ' || text
         )
     ) STORED,
     embedding HALFVEC(768) NULL,

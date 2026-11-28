@@ -62,7 +62,7 @@ dense AS (
         ) AS dense_rank,
         1.0 - (embedding <=> %(query_vector)s::halfvec(768)) AS dense_score
     FROM eligible
-    WHERE %(query_vector)s IS NOT NULL
+    WHERE %(query_vector)s::halfvec(768) IS NOT NULL
       AND embedding IS NOT NULL
     ORDER BY (embedding <=> %(query_vector)s::halfvec(768)) ASC
     LIMIT %(leg_k)s
