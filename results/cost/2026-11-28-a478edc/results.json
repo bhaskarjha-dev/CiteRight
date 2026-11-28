@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "price_table_date": "2026-08-20",
+  "price_table_date": "2026-11-28",
   "usd_to_inr": 85.0,
   "assumptions": {
     "query_embed_tokens": 40,
@@ -60,6 +60,6 @@
       "within_inr_0_50_budget": true
     }
   ],
-  "timestamp": "2026-08-20T14:30:00+00:00",
-  "commit": "196984c"
+  "timestamp": "2026-11-28T06:22:46.241260+00:00",
+  "commit": "a478edc"
 }

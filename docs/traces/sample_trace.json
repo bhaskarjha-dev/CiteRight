@@ -1,15 +1,15 @@
 [
   {
     "name": "generate_content gemini-3.5-flash-lite",
-    "trace_id": "cfd5446d72cf26e05de4481c1acf6a2a",
-    "span_id": "780b1da9a3b460b6",
+    "trace_id": "ebdf2455c8503ebd51c899f040538196",
+    "span_id": "96410bfcccf3a47b",
     "status": "UNSET",
     "attributes": {
       "gen_ai.operation.name": "generate_content",
       "gen_ai.provider.name": "google",
       "gen_ai.request.model": "gemini-3.5-flash-lite",
       "app.tenant": "tenant_a",
-      "app.run_id": "b3f5f00ab3c14e399e93dbbbd34daec8",
+      "app.run_id": "5b04a600f2e44aeca290a8cc79644619",
       "app.genai_semconv_version": "1.3b0",
       "gen_ai.response.model": "gemini-3.5-flash-lite",
       "gen_ai.usage.input_tokens": 252,

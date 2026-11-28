@@ -35,7 +35,7 @@
           "output_tokens": 56,
           "cost_usd": 0.00020357,
           "cost_inr": 0.017303,
-          "latency_ms": 1.47,
+          "latency_ms": 1.48,
           "cache_hit": false,
           "calls": [
             {
@@ -47,7 +47,7 @@
               "output_tokens": 0,
               "cost_usd": 1.8e-06,
               "cost_inr": 0.000153,
-              "latency_ms": 0.09
+              "latency_ms": 0.08
             },
             {
               "operation": "generate",
@@ -62,7 +62,7 @@
             }
           ]
         },
-        "trace_id": "5156f3c874ff4169ad9d210dacd93a41"
+        "trace_id": "d6be9aeca7d8472b9a90abdebedd81e6"
       }
     },
     {
@@ -99,7 +99,7 @@
           "output_tokens": 56,
           "cost_usd": 0.00020447,
           "cost_inr": 0.01738,
-          "latency_ms": 2.14,
+          "latency_ms": 1.96,
           "cache_hit": false,
           "calls": [
             {
@@ -111,7 +111,7 @@
               "output_tokens": 0,
               "cost_usd": 1.8e-06,
               "cost_inr": 0.000153,
-              "latency_ms": 0.07
+              "latency_ms": 0.08
             },
             {
               "operation": "generate",
@@ -126,7 +126,7 @@
             }
           ]
         },
-        "trace_id": "17f5614a64ff4d0a885bed4df28a68ae"
+        "trace_id": "d9205a53adec4c5ca275db114d9649ca"
       }
     },
     {
@@ -163,7 +163,7 @@
           "output_tokens": 34,
           "cost_usd": 0.00013797,
           "cost_inr": 0.011727,
-          "latency_ms": 1.99,
+          "latency_ms": 2.73,
           "cache_hit": false,
           "calls": [
             {
@@ -175,7 +175,7 @@
               "output_tokens": 0,
               "cost_usd": 1.4e-06,
               "cost_inr": 0.000119,
-              "latency_ms": 0.07
+              "latency_ms": 0.12
             },
             {
               "operation": "generate",
@@ -190,7 +190,7 @@
             }
           ]
         },
-        "trace_id": "0592dd441d7b4defb6ad55d066372352"
+        "trace_id": "cef74be9e3654c449d5fe5bc240476fc"
       }
     },
     {
@@ -213,7 +213,7 @@
           "output_tokens": 0,
           "cost_usd": 1e-06,
           "cost_inr": 8.5e-05,
-          "latency_ms": 1.73,
+          "latency_ms": 1.75,
           "cache_hit": false,
           "calls": [
             {
@@ -229,7 +229,7 @@
             }
           ]
         },
-        "trace_id": "b00a3533706245e9a9f6c350bfe2b47f"
+        "trace_id": "dbba8e80e48544539cebc5ce904b873f"
       }
     },
     {

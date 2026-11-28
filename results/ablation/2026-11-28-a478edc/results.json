@@ -3,8 +3,8 @@
   "suite": "ablation",
   "split": "test",
   "mode": "stub",
-  "commit": "196984c",
-  "timestamp": "2026-08-20T14:30:00+00:00",
+  "commit": "a478edc",
+  "timestamp": "2026-11-28T06:22:22.356096+00:00",
   "arms": [
     {
       "arm": "lexical_ts_rank_cd",

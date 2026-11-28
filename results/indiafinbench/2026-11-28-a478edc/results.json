@@ -6,8 +6,8 @@
   "split": "test",
   "mode": "retrieval_smoke",
   "source_mode": "indiafinbench_cached",
-  "commit": "196984c",
-  "timestamp": "2026-08-20T14:30:00+00:00",
+  "commit": "a478edc",
+  "timestamp": "2026-11-28T06:22:44.430626+00:00",
   "n": 324,
   "recall_at_5": {
     "mean": 0.8704,
