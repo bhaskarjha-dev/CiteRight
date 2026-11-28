@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 
 from fastapi import FastAPI
 from jsonschema import validate
@@ -37,12 +38,18 @@ def test_c3_openapi_contract_matches_app(offline_app: FastAPI) -> None:
         assert required_path in spec["paths"]
 
     committed = REPO_ROOT / "contracts/c3/openapi.json"
-    committed.parent.mkdir(parents=True, exist_ok=True)
-    committed.write_text(json.dumps(spec, indent=2), encoding="utf-8")
+    assert committed.exists(), "Missing committed contracts/c3/openapi.json"
+    assert json.loads(committed.read_text(encoding="utf-8")) == spec
 
 
-def test_c2_golden_set_composition_and_frozen_sha256() -> None:
-    dev_path, test_path = build_golden_datasets()
+def test_c2_golden_set_composition_and_frozen_sha256(tmp_path: Path) -> None:
+    dev_gen, test_gen = build_golden_datasets(tmp_path)
+    dev_path = GOLDEN_DIR / "dev.jsonl"
+    test_path = GOLDEN_DIR / "test.jsonl"
+    assert dev_path.exists() and test_path.exists()
+    assert dev_gen.read_bytes() == dev_path.read_bytes()
+    assert test_gen.read_bytes() == test_path.read_bytes()
+
     dev_rows = [json.loads(ln) for ln in dev_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     test_rows = [json.loads(ln) for ln in test_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     all_rows = dev_rows + test_rows
@@ -50,6 +57,12 @@ def test_c2_golden_set_composition_and_frozen_sha256() -> None:
     assert len(dev_rows) == 100
     assert len(test_rows) == 200
     assert len(all_rows) == 300
+
+    dev_qs = {r["input"]["question"] for r in dev_rows}
+    test_qs = {r["input"]["question"] for r in test_rows}
+    assert len(dev_qs) == 100
+    assert len(test_qs) == 200
+    assert dev_qs.isdisjoint(test_qs)
 
     slices: dict[str, int] = {}
     for row in all_rows:

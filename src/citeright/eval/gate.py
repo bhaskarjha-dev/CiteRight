@@ -17,7 +17,12 @@ def _latest_result(root: Path, suite: str) -> dict[str, Any] | None:
     candidates = sorted((root / "results" / suite).glob("*/results.json"))
     if not candidates:
         return None
-    return dict(json.loads(candidates[-1].read_text(encoding="utf-8")))
+    scored: list[tuple[str, float, str, dict[str, Any]]] = []
+    for p in candidates:
+        payload = dict(json.loads(p.read_text(encoding="utf-8")))
+        scored.append((str(payload.get("timestamp", "")), p.stat().st_mtime, p.as_posix(), payload))
+    scored.sort(key=lambda item: (item[0], item[1], item[2]))
+    return scored[-1][3]
 
 
 def verify_frozen_splits(root: Path) -> list[str]:
@@ -154,6 +159,20 @@ def evaluate_release_gates(root: Path | None = None) -> dict[str, Any]:
             "latency_budget",
             p95 <= th["p95_latency_seconds_max"],
             f"p95={p95:.4f}s <= {th['p95_latency_seconds_max']}",
+        )
+
+    import re
+
+    audit_path = repo / "docs/table-audit.md"
+    if audit_path.exists():
+        audit_text = audit_path.read_text(encoding="utf-8")
+        pass_m = re.search(r"Verified passing structural checks:\s*\*\*(\d+)\*\*", audit_text)
+        passed_tables = int(pass_m.group(1)) if pass_m else 0
+        min_tables = int(th["annexure_tables_verified_min"])
+        record(
+            "annexure_table_audit",
+            passed_tables >= min_tables,
+            f"verified_tables={passed_tables} >= {min_tables}",
         )
 
     ev_path = repo / "evidence.json"

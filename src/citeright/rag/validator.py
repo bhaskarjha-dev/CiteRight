@@ -95,12 +95,24 @@ def validate_answer_citations(
 
     by_key = {(c.doc_id, c.clause_id): c for c in authorized_candidates}
     by_clause = {c.clause_id: c for c in authorized_candidates}
+    by_doc_suffix = {(c.doc_id, c.clause_id.split("#", 1)[-1]): c for c in authorized_candidates}
+    by_suffix_unique: dict[str, ClauseCandidate] = {}
+    for c in authorized_candidates:
+        sfx = c.clause_id.split("#", 1)[-1]
+        if sfx not in by_suffix_unique:
+            by_suffix_unique[sfx] = c
 
     verified: list[CitationSpan] = []
     seen_keys: set[tuple[str, str]] = set()
 
     for draft in draft_citations:
-        cand = by_key.get((draft.doc_id, draft.clause_id)) or by_clause.get(draft.clause_id)
+        cand = (
+            by_key.get((draft.doc_id, draft.clause_id))
+            or by_doc_suffix.get((draft.doc_id, draft.clause_id))
+            or by_key.get((draft.doc_id, f"{draft.doc_id}#{draft.clause_id}"))
+            or by_clause.get(draft.clause_id)
+            or by_suffix_unique.get(draft.clause_id)
+        )
         if cand is None:
             continue
         key = (cand.doc_id, cand.clause_id)

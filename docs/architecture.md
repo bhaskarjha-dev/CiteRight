@@ -16,7 +16,7 @@ CiteRight is a temporal and permission-aware retrieval-augmented generation (RAG
    - `src/citeright/db/queries/hybrid_rrf_rls.sql` performs three-leg Reciprocal Rank Fusion (`k = 60` over lexical, dense vector, and regex-extracted `idref` legs) inside a single `READ ONLY` transaction before returning rows to the cross-encoder reranker (`src/citeright/rerank.py`).
 
 3. **Custom Multi-Provider SDK Router and Telemetry (`src/citeright/llm.py`, `telemetry.py`)**
-   - Direct client integration over official `google-genai`, `anthropic`, and `openai` SDKs mapped via logical aliases (`configs/models.yaml`) and metered from dated list prices (`configs/prices.yaml`). Zero external proxy router is used.
+   - Direct client integration over official `google-genai`, `anthropic`, and `openai` SDKs mapped via logical aliases (`configs/models.yaml`) and metered from dated list prices (`configs/prices.yaml`), alongside zero-key local quantized ONNX (`multilingual-e5-base-onnx`, `bge-reranker-base-onnx`) and OpenAI-compatible local GPU inference (`local-gpu` alias via `llama-server`). Zero external proxy router is used.
    - Single pinned OpenTelemetry GenAI semantic conventions adapter (`src/citeright/telemetry.py`) emitting OTLP/HTTP spans carrying `gen_ai.provider.name`, token counts, INR cost, tenant, and W3C baggage `app.eval.case_id` while omitting raw prompt/response bodies by default (`CITERIGHT_TRACE_LOG_CONTENT=false`).
 
 4. **Service Surfaces and OAuth 2.1 Resource Server (`src/citeright/api/`, `auth/`, `mcp/`)**

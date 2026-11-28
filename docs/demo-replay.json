@@ -30,12 +30,12 @@
         "as_of": "2024-06-01",
         "disclaimer": "not legal advice, verify at source",
         "usage": {
-          "input_tokens": 259,
-          "cached_tokens": 49,
+          "input_tokens": 293,
+          "cached_tokens": 67,
           "output_tokens": 56,
-          "cost_usd": 0.00020357,
-          "cost_inr": 0.017303,
-          "latency_ms": 1.48,
+          "cost_usd": 0.00020891,
+          "cost_inr": 0.017757,
+          "latency_ms": 2.23,
           "cache_hit": false,
           "calls": [
             {
@@ -53,16 +53,16 @@
               "operation": "generate",
               "alias": "chat-default",
               "resolved_model": "gemini-3.5-flash-lite",
-              "input_tokens": 250,
-              "cached_tokens": 49,
+              "input_tokens": 284,
+              "cached_tokens": 67,
               "output_tokens": 56,
-              "cost_usd": 0.00020177,
-              "cost_inr": 0.01715,
+              "cost_usd": 0.00020711,
+              "cost_inr": 0.017604,
               "latency_ms": 12.0
             }
           ]
         },
-        "trace_id": "d6be9aeca7d8472b9a90abdebedd81e6"
+        "trace_id": "9b26a6f9a54d4defb0a23164bb250404"
       }
     },
     {
@@ -94,12 +94,12 @@
         "as_of": "2026-06-01",
         "disclaimer": "not legal advice, verify at source",
         "usage": {
-          "input_tokens": 262,
-          "cached_tokens": 49,
+          "input_tokens": 289,
+          "cached_tokens": 67,
           "output_tokens": 56,
-          "cost_usd": 0.00020447,
-          "cost_inr": 0.01738,
-          "latency_ms": 1.96,
+          "cost_usd": 0.00020771,
+          "cost_inr": 0.017655,
+          "latency_ms": 4.48,
           "cache_hit": false,
           "calls": [
             {
@@ -111,22 +111,22 @@
               "output_tokens": 0,
               "cost_usd": 1.8e-06,
               "cost_inr": 0.000153,
-              "latency_ms": 0.08
+              "latency_ms": 0.07
             },
             {
               "operation": "generate",
               "alias": "chat-default",
               "resolved_model": "gemini-3.5-flash-lite",
-              "input_tokens": 253,
-              "cached_tokens": 49,
+              "input_tokens": 280,
+              "cached_tokens": 67,
               "output_tokens": 56,
-              "cost_usd": 0.00020267,
-              "cost_inr": 0.017227,
+              "cost_usd": 0.00020591,
+              "cost_inr": 0.017502,
               "latency_ms": 12.0
             }
           ]
         },
-        "trace_id": "d9205a53adec4c5ca275db114d9649ca"
+        "trace_id": "e1c01d93e7ec467484466bf5c339a567"
       }
     },
     {
@@ -158,12 +158,12 @@
         "as_of": "2026-06-01",
         "disclaimer": "not legal advice, verify at source",
         "usage": {
-          "input_tokens": 223,
-          "cached_tokens": 49,
+          "input_tokens": 263,
+          "cached_tokens": 67,
           "output_tokens": 34,
-          "cost_usd": 0.00013797,
-          "cost_inr": 0.011727,
-          "latency_ms": 2.73,
+          "cost_usd": 0.00014511,
+          "cost_inr": 0.012334,
+          "latency_ms": 4.96,
           "cache_hit": false,
           "calls": [
             {
@@ -175,22 +175,22 @@
               "output_tokens": 0,
               "cost_usd": 1.4e-06,
               "cost_inr": 0.000119,
-              "latency_ms": 0.12
+              "latency_ms": 0.07
             },
             {
               "operation": "generate",
               "alias": "chat-default",
               "resolved_model": "gemini-3.5-flash-lite",
-              "input_tokens": 216,
-              "cached_tokens": 49,
+              "input_tokens": 256,
+              "cached_tokens": 67,
               "output_tokens": 34,
-              "cost_usd": 0.00013657,
-              "cost_inr": 0.011608,
+              "cost_usd": 0.00014371,
+              "cost_inr": 0.012215,
               "latency_ms": 12.0
             }
           ]
         },
-        "trace_id": "cef74be9e3654c449d5fe5bc240476fc"
+        "trace_id": "3734aaaa062543ec8a06d02467936423"
       }
     },
     {
@@ -213,7 +213,7 @@
           "output_tokens": 0,
           "cost_usd": 1e-06,
           "cost_inr": 8.5e-05,
-          "latency_ms": 1.75,
+          "latency_ms": 4.44,
           "cache_hit": false,
           "calls": [
             {
@@ -229,7 +229,7 @@
             }
           ]
         },
-        "trace_id": "dbba8e80e48544539cebc5ce904b873f"
+        "trace_id": "d52ec98ef24a4cebb5ccedb431941664"
       }
     },
     {

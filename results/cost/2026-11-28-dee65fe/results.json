@@ -12,6 +12,14 @@
   "default_inr_per_answer": 0.064175,
   "comparison": [
     {
+      "model": "qwen3-4b-local",
+      "provider": "local_openai",
+      "free_tier": true,
+      "total_usd_per_answer": 7.46e-05,
+      "total_inr_per_answer": 0.006341,
+      "within_inr_0_50_budget": true
+    },
+    {
       "model": "mistral-small-latest",
       "provider": "mistral",
       "free_tier": true,
@@ -60,6 +68,6 @@
       "within_inr_0_50_budget": true
     }
   ],
-  "timestamp": "2026-11-28T06:22:46.241260+00:00",
-  "commit": "a478edc"
+  "timestamp": "2026-11-28T10:04:11.691446+00:00",
+  "commit": "dee65fe"
 }

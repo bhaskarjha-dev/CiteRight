@@ -142,6 +142,7 @@ class PoliteFetcher:
         if wants_pdf and not data.lstrip().startswith(b"%PDF-"):
             raise NonPdfResponseError(f"Expected PDF bytes from {url}, got content-type {ctype!r}.")
 
+        dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
         digest = hashlib.sha256(data).hexdigest()
         return FetchedArtifact(

@@ -4,6 +4,7 @@ List prices from `configs/prices.yaml` (effective `2026-11-28`, 1 USD = 85.00 IN
 
 | Model | Provider | Free Tier | USD / Answer | INR / Answer | <= 0.50 INR |
 |---|---|---|---:|---:|---|
+| `qwen3-4b-local` | local_openai | True | $0.000075 | 0.0063 | True |
 | `mistral-small-latest` | mistral | True | $0.000242 | 0.0206 | True |
 | `gpt-4.1-mini` | openai | False | $0.000746 | 0.0634 | True |
 | `gemini-3.5-flash-lite` | google | True | $0.000755 | 0.0642 | True |

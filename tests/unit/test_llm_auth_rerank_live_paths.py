@@ -361,3 +361,102 @@ async def test_onnx_reranker_fallback_and_mocked_session() -> None:
     scored = await onnx_rr.rerank("periodic KYC", [cand_low, cand_high], top_k=2)
     assert scored[0].clause_id == "doc#2"
     assert (scored[0].rerank_score or 0.0) > 0.9
+
+    ctx_scored = await onnx_rr.rerank("periodic KYC", [cand_low, cand_high], top_k=2, contextual=True)
+    assert ctx_scored[0].clause_id == "doc#2"
+
+
+@pytest.mark.anyio
+async def test_local_onnx_embedder_local_openai_contextual_and_rbi_html_clean(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from citeright.config import ModelEndpointConfig
+    from citeright.ingest.fixtures import load_inmemory_fixture_store
+    from citeright.ingest.parser import extract_clean_rbi_html
+    from citeright.llm import _LocalOnnxEmbedder
+
+    # 1. Mocked _LocalOnnxEmbedder + ModelRouter(use_local_embed=True)
+    fake_emb = _LocalOnnxEmbedder.__new__(_LocalOnnxEmbedder)
+    fake_emb._pad_id = 1
+    fake_emb._input_names = {"input_ids", "attention_mask"}
+    fake_emb._tokenizer = SimpleNamespace(  # type: ignore[assignment]
+        encode_batch=lambda items: [SimpleNamespace(ids=[1, 2, 3], attention_mask=[1, 1, 1]) for _ in items]
+    )
+    fake_emb._session = SimpleNamespace(  # type: ignore[assignment]
+        get_inputs=lambda: [SimpleNamespace(name="input_ids"), SimpleNamespace(name="attention_mask")],
+        run=lambda _out, inp: [np.ones((inp["input_ids"].shape[0], 3, 768), dtype=np.float32)],
+    )
+    monkeypatch.setattr("citeright.llm.get_local_onnx_embedder", lambda: fake_emb)
+    router = ModelRouter(offline_mode=False, use_local_embed=True)
+    vecs, emb_res = await router.embed_texts(["उच्च जोखिम केवाईसी"], tenant_id="tenant_a", run_id="r-local")
+    assert emb_res.resolved_model == "multilingual-e5-base-onnx"
+    assert len(vecs) == 1 and abs(sum(v * v for v in vecs[0]) - 1.0) < 1e-4
+
+    # 2. local_openai _call_endpoint with json_schema & <think> stripping
+    captured_rf: list[Any] = []
+
+    class _FakeLocalOpenAI:
+        def __init__(self, **_kw: Any) -> None:
+            self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
+
+        async def _create(self, **kw: Any) -> Any:
+            captured_rf.append(kw.get("response_format"))
+            return SimpleNamespace(
+                choices=[
+                    SimpleNamespace(
+                        message=SimpleNamespace(content='<think>internal trace</think>{"answer": "local qwen ok"}')
+                    )
+                ],
+                usage=SimpleNamespace(prompt_tokens=90, completion_tokens=18),
+            )
+
+        async def __aenter__(self) -> _FakeLocalOpenAI:
+            return self
+
+        async def __aexit__(self, *_args: Any) -> None:
+            return None
+
+    fake_openai = types.ModuleType("openai")
+    fake_openai.AsyncOpenAI = _FakeLocalOpenAI  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "openai", fake_openai)
+    raw, in_t, _cached_t, out_t = await router._call_endpoint(
+        endpoint=ModelEndpointConfig(
+            provider="local_openai",
+            model="Qwen3-4B-Q4_K_M",
+            api_mode="openai_compat",
+            base_url="http://127.0.0.1:8089/v1",
+        ),
+        system_prompt="sys",
+        user_prompt="user",
+        schema={"type": "object", "properties": {"answer": {"type": "string"}}},
+    )
+    assert raw == '{"answer": "local qwen ok"}'
+    assert in_t == 90 and out_t == 18
+    assert captured_rf[0]["type"] == "json_schema"
+
+    # 3. InMemoryCorpusStore BM25 & contextual search
+    store = load_inmemory_fixture_store("corpus-fixture-v2")
+    bm25_hits = await store.search_hybrid(
+        tenant_id="tenant_a",
+        acl_groups=("tenant_a:compliance",),
+        query_text="periodic KYC high risk two years",
+        query_vector=None,
+        as_of=date(2026, 6, 1),
+        mode="lexical",
+        lexical_scoring="bm25",
+        contextual=True,
+    )
+    assert any(h.clause_id == "rbi-md-dor-kyc-2025-11-28#38.a.ii" for h in bm25_hits)
+
+    # 4. extract_clean_rbi_html strips Hindi nav menu & unwraps outer layout tables while preserving leaf table
+    noisy_html = (
+        "<html><body><div class='menu'>अस्वीकरण और नेविगेशन</div>"
+        "<div id='annual'><table class='tablebg'><tr><td>"
+        "<p>RBI Master Direction body clause 1.</p>"
+        "<table><tr><th>Risk</th><th>Years</th></tr><tr><td>High</td><td>2</td></tr></table>"
+        "</td></tr></table></div></body></html>"
+    )
+    cleaned = extract_clean_rbi_html(noisy_html, title="RBI Clean Test")
+    assert "नेविगेशन" not in cleaned
+    assert "tablebg" not in cleaned
+    assert "<th>Risk</th>" in cleaned

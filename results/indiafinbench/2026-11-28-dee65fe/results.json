@@ -6,8 +6,11 @@
   "split": "test",
   "mode": "retrieval_smoke",
   "source_mode": "indiafinbench_cached",
-  "commit": "a478edc",
-  "timestamp": "2026-11-28T06:22:44.430626+00:00",
+  "resolved_model": "offline-retrieval-proxy",
+  "embed_model": "deterministic-hash-768d",
+  "reranker_model": "lexical-overlap-rerank-v1",
+  "commit": "dee65fe",
+  "timestamp": "2026-11-28T10:03:12.928409+00:00",
   "n": 324,
   "recall_at_5": {
     "mean": 0.8704,
@@ -24,11 +27,11 @@
     "method": "bootstrap_percentile"
   },
   "accuracy": {
-    "mean": 0.4969,
-    "ci_low": 0.4414,
-    "ci_high": 0.5494,
+    "mean": 0.4938,
+    "ci_low": 0.4383,
+    "ci_high": 0.5463,
     "n": 324,
     "method": "bootstrap_percentile"
   },
-  "note": "Evaluated on 324 public Rajveer-code/IndiaFinBench (test) items (CC-BY-4.0) via hybrid retrieval + extractive proxy; live generative accuracy requires API keys."
+  "note": "Evaluated on 324 public Rajveer-code/IndiaFinBench (test) items (CC-BY-4.0) via hybrid retrieval + extractive proxy."
 }

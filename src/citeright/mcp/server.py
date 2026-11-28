@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.settings import AuthSettings
@@ -12,7 +12,9 @@ from pydantic import AnyHttpUrl
 
 from citeright.api.schemas import PassageResponse, SearchRequest, SearchResponse
 from citeright.auth.oauth import OAuth21Verifier, Principal
-from citeright.rag.service import CiteRightService
+
+if TYPE_CHECKING:
+    from citeright.rag.service import CiteRightService
 
 
 class PassageNotFoundError(LookupError):

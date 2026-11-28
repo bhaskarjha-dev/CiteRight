@@ -146,6 +146,12 @@ def _public_fixture_docs_and_clauses(
                 14,
                 "Under Clause 18.b (2023 version), Regulated Entities undertaking Video-based Customer Identification Process (V-CIP) shall store audio-visual interaction records with time-stamp and geo-coordinates for at least five years.",
             ),
+            (
+                "45.c",
+                ["Chapter VII", "Reporting Obligations", "FIU-IND"],
+                31,
+                "Under Clause 45.c (2023 version), Regulated Entities shall furnish Cash Transaction Reports by the 15th day of the succeeding month and preserve manual alert review logs for five years.",
+            ),
         ],
     )
 
@@ -240,6 +246,24 @@ def _public_fixture_docs_and_clauses(
                     16,
                     "Under RBI/2025-26/100 Clause 18.b (2025 consolidated rule), V-CIP recordings must include live geo-tagging within India, concurrent quality check before account activation, and encrypted archival for eight years.",
                 ),
+                (
+                    "12.a",
+                    ["Chapter IV", "Politically Exposed Persons"],
+                    11,
+                    "Under RBI/2025-26/100 Clause 12.a, senior management approval is mandatory to establish or continue a business relationship with a Politically Exposed Person (PEP), alongside enhanced ongoing transaction monitoring.",
+                ),
+                (
+                    "31.b",
+                    ["Chapter VI", "Wire Transfers", "Cross-Border"],
+                    21,
+                    "Regulated Entities processing domestic or cross-border wire transfers of fifty thousand rupees and above shall capture complete originator and beneficiary names, account numbers, and geographic identification.",
+                ),
+                (
+                    "45.c",
+                    ["Chapter VII", "Suspicious Transaction Reporting"],
+                    33,
+                    "Under RBI/2025-26/100 Clause 45.c (2025 consolidated rule), Regulated Entities must file Suspicious Transaction Reports with FIU-IND within seven working days of arriving at a reasonable conclusion.",
+                ),
             ],
         )
         edges.append(
@@ -286,6 +310,18 @@ def _public_fixture_docs_and_clauses(
                     12,
                     "Default Loss Guarantee (DLG) cover accepted by an RE from an LSP shall not exceed five percent of the total loan portfolio disbursed out of that arrangement.",
                 ),
+                (
+                    "8.3",
+                    ["Credit Limit Increases", "Borrower Consent"],
+                    9,
+                    "Regulated Entities shall not grant any automatic credit limit increase on digital credit lines or cards without explicit documented consent from the borrower for each enhancement.",
+                ),
+                (
+                    "10.2",
+                    ["Data Localization", "Privacy"],
+                    11,
+                    "Digital Lending Apps operated by REs or LSPs shall store all borrower data on servers located in India, restrict phone resource access to one-time KYC use, and obtain explicit purpose-limited consent.",
+                ),
             ],
         )
         edges.append(
@@ -325,6 +361,12 @@ def _public_fixture_docs_and_clauses(
                     ["Escrow Account", "Net Worth and Settlement"],
                     11,
                     "Under RBI/DPSS/2025-26/142 Clause 11.4, authorised non-bank Payment Aggregators must maintain minimum net-worth of 25 crore INR by March 2026 and execute core escrow merchant reconciliation on T+1 settlement cycles.",
+                ),
+                (
+                    "15.2",
+                    ["Payment Security", "Merchant Storage"],
+                    15,
+                    "Under RBI/DPSS/2025-26/142 Clause 15.2, Payment Aggregators must undergo an annual CERT-In empanelled CISA cyber security audit and forbid onboarded merchants from storing customer card-on-file credentials.",
                 ),
             ],
         )
@@ -366,10 +408,78 @@ def _public_fixture_docs_and_clauses(
                 19,
                 "Regulated Entities shall report unusual cyber security incidents to RBI within 6 hours of detection and conduct root-cause analysis within 30 days.",
             ),
+            (
+                "4.3",
+                ["Chapter III", "Disaster Recovery Drills"],
+                12,
+                "Regulated Entities shall conduct half-yearly Disaster Recovery drills for critical systems and validate Board-approved Recovery Time Objective and Recovery Point Objective compliance.",
+            ),
+            (
+                "7.2",
+                ["Chapter IV", "Privileged Access Control"],
+                16,
+                "All administrative and privileged remote sessions into core banking infrastructure must enforce multi-factor authentication and quarterly access recertification.",
+            ),
         ],
     )
 
-    # 5. Hindi bilingual RBI KYC circular slice
+    add_doc_and_clauses(
+        doc_id="rbi-md-msme-2024-06-11",
+        version="2024-06-11",
+        issuer="RBI",
+        doc_type="master_direction",
+        title="Master Direction - Lending to Micro, Small and Medium Enterprises (MSME) Sector",
+        official_ref="RBI/FIDD/2024-25/112",
+        issued_on="2024-06-11",
+        effective_from="2024-06-11",
+        superseded_on=None,
+        supersedes=[],
+        superseded_by=None,
+        amended_by=[],
+        applies_to=["commercial_bank", "nbfc"],
+        source_url="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=11060",
+        redistribution="allowed",
+        link_only=False,
+        language="en",
+        clause_specs=[
+            (
+                "4.1",
+                ["Collateral Security", "MSE Loans"],
+                8,
+                "Scheduled Commercial Banks are mandated not to accept collateral security or third-party guarantees for loans up to 10 lakh rupees extended to units in the Micro and Small Enterprises (MSE) sector.",
+            ),
+        ],
+    )
+
+    add_doc_and_clauses(
+        doc_id="rbi-md-sbr-nbfc-2023-10-19",
+        version="2023-10-19",
+        issuer="RBI",
+        doc_type="master_direction",
+        title="Master Direction - Reserve Bank of India (Non-Banking Financial Company - Scale Based Regulation) Directions, 2023",
+        official_ref="RBI/DoR/2023-24/106",
+        issued_on="2023-10-19",
+        effective_from="2023-10-19",
+        superseded_on=None,
+        supersedes=[],
+        superseded_by=None,
+        amended_by=[],
+        applies_to=["nbfc"],
+        source_url="https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx",
+        redistribution="allowed",
+        link_only=False,
+        language="en",
+        clause_specs=[
+            (
+                "18.4",
+                ["Capital Adequacy", "Compliance Officer"],
+                29,
+                "Middle Layer and Upper Layer NBFCs shall maintain a minimum Capital to Risk-weighted Assets Ratio of 15 percent with Tier 1 capital not below 10 percent and appoint an independent Chief Compliance Officer for a minimum fixed tenure of three years.",
+            ),
+        ],
+    )
+
+    # 5. Hindi bilingual RBI circulars and Master Direction slices
     add_doc_and_clauses(
         doc_id="rbi-md-hi-kyc-2025-11-28",
         version="2025-11-28",
@@ -394,6 +504,114 @@ def _public_fixture_docs_and_clauses(
                 ["अध्याय VI", "आवधिक केवाईसी अद्यतनीकरण"],
                 27,
                 "उच्च जोखिम वाले ग्राहकों के लिए केवाईसी (KYC) का आवधिक अद्यतनीकरण कम से कम प्रत्येक दो वर्ष में एक बार, मध्यम जोखिम के लिए आठ वर्ष में एक बार और निम्न जोखिम के लिए दस वर्ष में एक बार किया जाएगा।",
+            ),
+            (
+                "18.b.hi",
+                ["अध्याय V", "वीडियो आधारित ग्राहक पहचान"],
+                16,
+                "वीडियो आधारित ग्राहक पहचान प्रक्रिया (V-CIP) के ऑडियो-वीडियो रिकॉर्डिंग को भारत में लाइव भू-टैगिंग सहित कम से कम आठ वर्षों तक एन्क्रिप्टेड रूप में सुरक्षित रखना अनिवार्य है।",
+            ),
+            (
+                "12.a.hi",
+                ["अध्याय IV", "राजनीतिक रूप से प्रमुख व्यक्ति"],
+                11,
+                "राजनीतिक रूप से प्रमुख व्यक्तियों (PEP) के खाते खोलने या जारी रखने के लिए वरिष्ठ प्रबंधन की पूर्व स्वीकृति और निरंतर गहन निगरानी आवश्यक है।",
+            ),
+            (
+                "45.c.hi",
+                ["अध्याय VII", "संदिग्ध लेनदेन रिपोर्ट"],
+                33,
+                "विनियमित संस्थाओं को संदिग्ध लेनदेन (STR) का निष्कर्ष निकलने के सात कार्य दिवसों के भीतर FIU-IND को रिपोर्ट भेजनी होगी।",
+            ),
+        ],
+    )
+
+    add_doc_and_clauses(
+        doc_id="rbi-md-hi-dlg-2025-05-08",
+        version="2025-05-08",
+        issuer="RBI",
+        doc_type="master_direction_hi",
+        title="डिजिटल ऋण (Digital Lending) दिशानिर्देश, 2025",
+        official_ref="DOR/DLG/2025-26/HI",
+        issued_on="2025-05-08",
+        effective_from="2025-05-08",
+        superseded_on=None,
+        supersedes=[],
+        superseded_by=None,
+        amended_by=[],
+        applies_to=["commercial_bank", "nbfc"],
+        source_url="https://www.rbi.org.in/hindi/Scripts/BS_ViewMasDirections.aspx",
+        redistribution="allowed",
+        link_only=False,
+        language="hi",
+        clause_specs=[
+            (
+                "6.2.hi",
+                ["प्रत्यक्ष ऋण वितरण", "मुख्य तथ्य विवरण"],
+                7,
+                "सभी डिजिटल ऋणों का संवितरण और पुनर्भुगतान बिना किसी तीसरे पक्ष के पास-थ्रू खाते के सीधे उधारकर्ता और विनियमित संस्था के बैंक खाते के बीच होगा, और मुख्य तथ्य विवरण (KFS) के साथ न्यूनतम एक दिन की कूलिंग-ऑफ अवधि लागू होगी।",
+            ),
+            (
+                "12.1.hi",
+                ["डिफॉल्ट लॉस गारंटी", "सीमा"],
+                12,
+                "डिजिटल ऋण में किसी भी ऋण सेवा प्रदाता (LSP) से स्वीकार की गई डिफॉल्ट लॉस गारंटी (DLG) कुल संवितरित ऋण पोर्टफोलियो के पांच प्रतिशत से अधिक नहीं हो सकती।",
+            ),
+        ],
+    )
+
+    add_doc_and_clauses(
+        doc_id="rbi-md-hi-cyber-2024-04-15",
+        version="2024-04-15",
+        issuer="RBI",
+        doc_type="master_direction_hi",
+        title="सूचना प्रौद्योगिकी शासन और साइबर सुरक्षा निदेश, 2024",
+        official_ref="RBI/DOS/2023-24/107-HI",
+        issued_on="2024-04-15",
+        effective_from="2024-04-15",
+        superseded_on=None,
+        supersedes=[],
+        superseded_by=None,
+        amended_by=[],
+        applies_to=["commercial_bank", "nbfc"],
+        source_url="https://www.rbi.org.in/hindi/Scripts/BS_ViewMasDirections.aspx",
+        redistribution="allowed",
+        link_only=False,
+        language="hi",
+        clause_specs=[
+            (
+                "9.1.hi",
+                ["अध्याय IV", "साइबर सुरक्षा घटना रिपोर्टिंग"],
+                19,
+                "विनियमित संस्थाओं को किसी भी असामान्य साइबर सुरक्षा घटना का पता चलने के छह घंटे के भीतर भारतीय रिज़र्व बैंक को सूचित करना अनिवार्य है।",
+            ),
+        ],
+    )
+
+    add_doc_and_clauses(
+        doc_id="rbi-md-hi-pa-2025-09-15",
+        version="2025-09-15",
+        issuer="RBI",
+        doc_type="master_direction_hi",
+        title="भुगतान एग्रीगेटर (Payment Aggregator) विनियमन निदेश, 2025",
+        official_ref="RBI/DPSS/2025-26/142-HI",
+        issued_on="2025-09-15",
+        effective_from="2025-09-15",
+        superseded_on=None,
+        supersedes=[],
+        superseded_by=None,
+        amended_by=[],
+        applies_to=["ppi_pa", "commercial_bank"],
+        source_url="https://www.rbi.org.in/hindi/Scripts/BS_ViewMasDirections.aspx",
+        redistribution="allowed",
+        link_only=False,
+        language="hi",
+        clause_specs=[
+            (
+                "11.4.hi",
+                ["एस्क्रो खाता", "न्यूनतम नेट वर्थ"],
+                11,
+                "अधिकृत गैर-बैंक भुगतान एग्रीगेटर्स को कम से कम 25 करोड़ रुपये का न्यूनतम नेट वर्थ बनाए रखना होगा और व्यापारी भुगतान का निपटान T+1 कार्य दिवस के भीतर एस्क्रो खाते से करना होगा।",
             ),
         ],
     )
@@ -480,6 +698,39 @@ def _public_fixture_docs_and_clauses(
                 1,
                 "Under FCA SYSC 4.1.1R, a firm must have robust governance arrangements, including a clear organisational structure with well defined, transparent and consistent lines of responsibility and effective risk management processes.",
             ),
+            (
+                "6.1.1",
+                ["SYSC 6", "Compliance Function"],
+                4,
+                "Under FCA SYSC 6.1.1R, a firm must establish, implement and maintain adequate policies and procedures sufficient to ensure compliance with its obligations under the regulatory system and maintain a permanent, effective compliance function operating independently.",
+            ),
+        ],
+    )
+    add_doc_and_clauses(
+        doc_id="fca-disp-1-6-complaints-2024-01-01",
+        version="2024-01-01",
+        issuer="FCA",
+        doc_type="handbook_rule",
+        title="FCA Handbook DISP 1.6 Complaints Time Limits",
+        official_ref="FCA/DISP/1.6",
+        issued_on="2024-01-01",
+        effective_from="2024-01-01",
+        superseded_on=None,
+        supersedes=[],
+        superseded_by=None,
+        amended_by=[],
+        applies_to=["commercial_bank", "amc_broker", "ppi_pa"],
+        source_url="https://www.handbook.fca.org.uk/handbook/DISP/1/6.html",
+        redistribution="allowed",
+        link_only=False,
+        language="en",
+        clause_specs=[
+            (
+                "1.6.2",
+                ["DISP 1", "Complaint Final Response"],
+                2,
+                "Under FCA DISP 1.6.2R, the respondent must send the complainant a final response within eight weeks of receipt of a complaint or explain why it is not yet in a position to make a final response and inform the complainant of Ombudsman referral rights.",
+            ),
         ],
     )
     add_doc_and_clauses(
@@ -507,6 +758,39 @@ def _public_fixture_docs_and_clauses(
                 6,
                 "Under MAS Notice 626 paragraph 6.3, a bank shall identify and take reasonable measures to verify the identity of beneficial owners and ongoing monitoring of business relations.",
             ),
+            (
+                "10.1",
+                ["Wire Transfers", "Cross-Border Originator"],
+                12,
+                "Under MAS Notice 626 paragraph 10.1, an ordering institution executing a cross-border wire transfer exceeding 1,500 Singapore dollars must transmit accurate originator name, account number, unique transaction reference, and verified address or national identity number.",
+            ),
+        ],
+    )
+    add_doc_and_clauses(
+        doc_id="mas-trm-2021-01-18",
+        version="2021-01-18",
+        issuer="MAS",
+        doc_type="guidelines",
+        title="MAS Technology Risk Management Guidelines",
+        official_ref="MAS/TRM/2021",
+        issued_on="2021-01-18",
+        effective_from="2021-01-18",
+        superseded_on=None,
+        supersedes=[],
+        superseded_by=None,
+        amended_by=[],
+        applies_to=["commercial_bank", "ppi_pa", "amc_broker"],
+        source_url="https://www.mas.gov.sg/regulation/guidelines/technology-risk-management-guidelines",
+        redistribution="allowed",
+        link_only=False,
+        language="en",
+        clause_specs=[
+            (
+                "9.2",
+                ["IT Incident Management", "Notification SLA"],
+                18,
+                "Under MAS Technology Risk Management Guidelines paragraph 9.2, financial institutions should notify the Monetary Authority of Singapore within one hour upon discovering a severe IT incident or cyber intrusion having severe customer or operational impact.",
+            ),
         ],
     )
     add_doc_and_clauses(
@@ -533,6 +817,18 @@ def _public_fixture_docs_and_clauses(
                 ["Regulation S-P", "Customer Notification"],
                 3,
                 "Under SEC 17 CFR 248.30, covered institutions must notify affected individuals as soon as practicable, and not later than 30 days, after becoming aware of unauthorized access to sensitive customer information.",
+            ),
+            (
+                "248.30.a.5",
+                ["Regulation S-P", "Service Provider Notice"],
+                4,
+                "Under SEC 17 CFR 248.30(a)(5)(i), covered institutions must require service providers by written policies to provide notice as soon as possible, and no later than 72 hours, after becoming aware of a breach resulting in unauthorized access to a customer information system.",
+            ),
+            (
+                "248.30.b",
+                ["Regulation S-P", "Disposal Rule"],
+                6,
+                "Under SEC 17 CFR 248.30(b) Disposal Rule, every covered institution, other than notice-registered broker-dealers, must properly dispose of consumer report information and customer information by taking reasonable measures to protect against unauthorized access.",
             ),
         ],
     )
@@ -616,54 +912,59 @@ def write_c1_fixtures(base_dir: Path | None = None) -> tuple[Path, Path]:
 
         manifest = build_snapshot_manifest(tag, include_v2_amendments=v2)
         manifest_path = snap_dir / "manifest.json"
-        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+        manifest_path.write_bytes(json.dumps(manifest, indent=2, ensure_ascii=False).encode("utf-8"))
 
         clauses_path = snap_dir / "clauses.jsonl"
         doc_map = {d["doc_id"]: d for d in (pub_docs + ten_docs)}
-        with clauses_path.open("w", encoding="utf-8") as fh:
-            for c in all_clauses:
-                doc = doc_map[c["doc_id"]]
-                enriched = {
-                    **c,
-                    "doc_title": doc["title"],
-                    "issuer": doc["issuer"],
-                    "official_ref": doc["official_ref"],
-                    "applies_to": doc["applies_to"],
-                    "official_refs": c.get("official_refs", [doc["official_ref"]]),
-                    "source_url": doc["source_url"],
-                    "tenant_id": c.get("tenant_id", doc["tenant_id"]),
-                    "acl": c.get("acl", doc["acl"]),
-                    "classification": c.get("classification", doc["classification"]),
-                }
-                fh.write(json.dumps(enriched, ensure_ascii=False) + "\n")
+        clause_lines: list[str] = []
+        for c in all_clauses:
+            doc = doc_map[c["doc_id"]]
+            enriched = {
+                **c,
+                "doc_title": doc["title"],
+                "issuer": doc["issuer"],
+                "official_ref": doc["official_ref"],
+                "applies_to": doc["applies_to"],
+                "official_refs": c.get("official_refs", [doc["official_ref"]]),
+                "source_url": doc["source_url"],
+                "tenant_id": c.get("tenant_id", doc["tenant_id"]),
+                "acl": c.get("acl", doc["acl"]),
+                "classification": c.get("classification", doc["classification"]),
+            }
+            clause_lines.append(json.dumps(enriched, ensure_ascii=False))
+        clauses_path.write_bytes(("\n".join(clause_lines) + "\n").encode("utf-8"))
 
         # Structured tenant records under tenants/<tenant_id>/
         for spec in FIRM_SPECS:
             t_dir = snap_dir / "tenants" / spec.tenant_id
             t_dir.mkdir(parents=True, exist_ok=True)
-            (t_dir / "controls.json").write_text(json.dumps(list(spec.controls), indent=2), encoding="utf-8")
-            (t_dir / "roles.json").write_text(json.dumps(list(spec.roles), indent=2), encoding="utf-8")
-            (t_dir / "impact_assessments.json").write_text(
-                json.dumps(list(spec.assessments), indent=2), encoding="utf-8"
+            (t_dir / "controls.json").write_bytes(json.dumps(list(spec.controls), indent=2).encode("utf-8"))
+            (t_dir / "roles.json").write_bytes(json.dumps(list(spec.roles), indent=2).encode("utf-8"))
+            (t_dir / "impact_assessments.json").write_bytes(
+                json.dumps(list(spec.assessments), indent=2).encode("utf-8")
             )
 
         checksums = [
             f"{hashlib.sha256(manifest_path.read_bytes()).hexdigest()}  manifest.json",
             f"{hashlib.sha256(clauses_path.read_bytes()).hexdigest()}  clauses.jsonl",
         ]
-        (snap_dir / "checksums.txt").write_text("\n".join(checksums) + "\n", encoding="utf-8")
+        (snap_dir / "checksums.txt").write_bytes(("\n".join(checksums) + "\n").encode("utf-8"))
         paths.append(manifest_path)
 
     return paths[0], paths[1]
 
 
-def load_inmemory_fixture_store(snapshot_tag: str = "corpus-fixture-v2") -> InMemoryCorpusStore:
-    """Load a deterministic InMemoryCorpusStore from committed C1 fixture snapshots."""
-    snap_dir = FIXTURES_DIR / snapshot_tag
-    if not (snap_dir / "manifest.json").exists():
-        write_c1_fixtures()
+def load_inmemory_snapshot_store(
+    snap_dir: Path,
+    *,
+    snapshot_tag: str | None = None,
+    use_local_embed: bool = False,
+) -> InMemoryCorpusStore:
+    """Load any C1 snapshot directory into InMemoryCorpusStore, optionally using cached local ONNX embeddings."""
+    from citeright.db.retrieval import contextualize_clause_text
 
     manifest = json.loads((snap_dir / "manifest.json").read_text(encoding="utf-8"))
+    resolved_tag = snapshot_tag or str(manifest.get("snapshot_tag", snap_dir.name))
     clause_records: list[InMemoryClauseRecord] = []
     with (snap_dir / "clauses.jsonl").open("r", encoding="utf-8") as fh:
         for line in fh:
@@ -695,10 +996,47 @@ def load_inmemory_fixture_store(snapshot_tag: str = "corpus-fixture-v2") -> InMe
                     tenant_id=row["tenant_id"],
                     acl=tuple(row["acl"]),
                     classification=row["classification"],
-                    snapshot_tag=snapshot_tag,
+                    snapshot_tag=resolved_tag,
                     embedding=_deterministic_hash_vec(row["text"]),
+                    contextual_embedding=_deterministic_hash_vec(
+                        f"{row['doc_title']} {row['official_ref']} {' '.join(row['heading_path'])} {row['text']}"
+                    ),
                 )
             )
+
+    if use_local_embed:
+        from citeright.llm import get_local_onnx_embedder
+
+        emb = get_local_onnx_embedder()
+        if emb is not None:
+            raw_cache_path = REPO_ROOT / "data/cache/embeddings/multilingual_e5_base_raw.jsonl"
+            ctx_cache_path = REPO_ROOT / "data/cache/embeddings/multilingual_e5_base_ctx.jsonl"
+            raw_cache_path.parent.mkdir(parents=True, exist_ok=True)
+            for attr, cache_file, fn in (
+                ("embedding", raw_cache_path, lambda rec: rec.text),
+                ("contextual_embedding", ctx_cache_path, contextualize_clause_text),
+            ):
+                cached: dict[str, list[float]] = {}
+                if cache_file.exists():
+                    for ln in cache_file.read_text(encoding="utf-8").splitlines():
+                        if ln.strip():
+                            obj = json.loads(ln)
+                            cached[str(obj["sha"])] = list(obj["vec"])
+                missing: list[tuple[str, str, InMemoryClauseRecord]] = []
+                for rec in clause_records:
+                    txt = fn(rec)
+                    sha = hashlib.sha256(txt.encode("utf-8")).hexdigest()
+                    if sha in cached:
+                        setattr(rec, attr, cached[sha])
+                    else:
+                        missing.append((sha, txt, rec))
+                if missing:
+                    vecs = emb.embed_batch([m[1] for m in missing], is_query=False)
+                    with cache_file.open("a", encoding="utf-8") as cf:
+                        for (sha, _, rec), vec in zip(missing, vecs, strict=True):
+                            setattr(rec, attr, vec)
+                            cached[sha] = vec
+                            cf.write(json.dumps({"sha": sha, "vec": [round(x, 6) for x in vec]}) + "\n")
 
     lineage_records = [
         InMemoryLineageRecord(
@@ -708,13 +1046,25 @@ def load_inmemory_fixture_store(snapshot_tag: str = "corpus-fixture-v2") -> InMe
             effective_from=date.fromisoformat(edge["effective_from"]),
             affected_clauses=tuple(edge.get("affected_clauses", ())),
             evidence_note=edge.get("evidence_note", ""),
-            snapshot_tag=snapshot_tag,
+            snapshot_tag=resolved_tag,
             tenant_id="public",
             acl=("public",),
         )
         for edge in manifest.get("lineage", [])
     ]
-    return InMemoryCorpusStore(clause_records, lineage_records, snapshot_tag=snapshot_tag)
+    return InMemoryCorpusStore(clause_records, lineage_records, snapshot_tag=resolved_tag)
+
+
+def load_inmemory_fixture_store(
+    snapshot_tag: str = "corpus-fixture-v2",
+    *,
+    use_local_embed: bool = False,
+) -> InMemoryCorpusStore:
+    """Load a deterministic InMemoryCorpusStore from committed C1 fixture snapshots."""
+    snap_dir = FIXTURES_DIR / snapshot_tag
+    if not (snap_dir / "manifest.json").exists():
+        write_c1_fixtures()
+    return load_inmemory_snapshot_store(snap_dir, snapshot_tag=snapshot_tag, use_local_embed=use_local_embed)
 
 
 def _deterministic_hash_vec(text: str, dims: int = 768) -> list[float]:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import importlib
 import re
 from dataclasses import dataclass
@@ -13,7 +14,11 @@ from typing import Any
 _CLAUSE_NUM_RE = re.compile(
     r"^\s*(?:Section\s+|Para(?:graph)?\s+)?(\d+(?:\.\d+|[a-z]|\([a-z0-9]+\))*)[.):\s]+(.+)$"
 )
-_REF_TOKEN_RE = re.compile(r"(?:RBI/\d{4}-\d{2}/\d+|DOR\.[A-Z0-9./-]+/\d{4}-\d{2}|SEBI/[A-Z0-9/\-_]+)")
+_REF_TOKEN_RE = re.compile(
+    r"(?:RBI/[A-Z0-9-]*/?\d{4}-\d{2}/\d+|DOR\.[A-Z0-9./-]+/\d{4}-\d{2}|DBR\.[A-Z0-9./-]+/\d{4}-\d{2}|SEBI/[A-Z0-9/\-_]+|17-CFR-[0-9.]+)"
+)
+_ECFR_DIV8_RE = re.compile(r'<DIV8\b[^>]*N="([^"]+)"[^>]*>(.*?)</DIV8>', re.DOTALL | re.IGNORECASE)
+_XML_TAG_RE = re.compile(r"<[^>]+>")
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,7 +109,8 @@ def chunk_markdown_to_clauses(
 
     def flush() -> None:
         nonlocal buffer, chunk_start
-        text = "\n".join(buffer).strip()
+        raw_text = "\n".join(buffer)
+        text = raw_text.replace("<!-- image -->", "").strip()
         if not text:
             buffer = []
             return
@@ -151,9 +157,14 @@ def chunk_markdown_to_clauses(
             chunk_start = char_cursor
         else:
             match = _CLAUSE_NUM_RE.match(stripped)
-            if match and len(" ".join(buffer)) >= 120:
+            buf_chars = sum(len(x) for x in buffer)
+            if match and buf_chars >= 120:
                 flush()
                 current_label = match.group(1).strip(".")
+                chunk_start = char_cursor
+            elif not stripped and buf_chars >= 1800:
+                flush()
+                current_label = f"{current_label}.cont"
                 chunk_start = char_cursor
             elif match and not buffer:
                 current_label = match.group(1).strip(".")
@@ -162,6 +173,115 @@ def chunk_markdown_to_clauses(
 
     flush()
     return clauses
+
+
+def _build_docling_result(
+    doc: Any,
+    *,
+    doc_id: str,
+    version: date,
+    effective_from: date,
+    snapshot_tag: str,
+    source_url: str,
+    applies_to: tuple[str, ...],
+    link_only: bool,
+    source_label: str,
+) -> ParsedDocumentResult:
+    markdown = doc.export_to_markdown()
+    tables: list[ParsedTableAudit] = []
+    for idx, tbl in enumerate(getattr(doc, "tables", ())):
+        try:
+            df = tbl.export_to_dataframe(doc=doc)
+        except (AttributeError, KeyError, TypeError, ValueError):
+            continue
+        rows = int(df.shape[0])
+        cols = int(df.shape[1])
+        if rows < 1 or cols < 1:
+            continue
+        if "HTML" in source_label and cols < 2:
+            continue
+        total_cells = max(1, rows * cols)
+        non_empty = int(df.astype(str).map(lambda x: bool(x.strip() and x.strip() != "nan")).sum().sum())
+        ratio = round(non_empty / total_cells, 4)
+        prov = getattr(tbl, "prov", [])
+        page_no = int(getattr(prov[0], "page_no", 1)) if prov else 1
+        headers = tuple(str(col).strip() for col in df.columns.tolist())
+        if headers and all(h.isdigit() for h in headers) and rows >= 1:
+            first_row_vals = [str(x).strip() for x in df.iloc[0].tolist()[:3]]
+            row_joined = " ".join(first_row_vals).lower()
+            hdr_preview = ", ".join(v[:24] for v in first_row_vals if v) or "columns"
+        else:
+            row_joined = " ".join(headers).lower()
+            hdr_preview = ", ".join(h[:24] for h in headers[:3] if h) or "columns"
+        is_nav = any(tok in row_joined for tok in ("skip to main", "reserve bank of india", "footer"))
+        verified = rows >= 1 and cols >= 2 and ratio >= 0.5 and not is_nav
+        tables.append(
+            ParsedTableAudit(
+                doc_id=doc_id,
+                table_index=idx + 1,
+                page_number=page_no,
+                row_count=rows,
+                col_count=cols,
+                non_empty_cell_ratio=ratio,
+                headers=headers,
+                verified=verified,
+                notes=f"{source_label} ({hdr_preview})",
+            )
+        )
+
+    clauses = chunk_markdown_to_clauses(
+        doc_id=doc_id,
+        version=version,
+        effective_from=effective_from,
+        markdown=markdown,
+        snapshot_tag=snapshot_tag,
+        source_url=source_url,
+        applies_to=applies_to,
+        link_only=link_only,
+    )
+    refs = tuple(dict.fromkeys(_REF_TOKEN_RE.findall(markdown)))
+    return ParsedDocumentResult(doc_id=doc_id, clauses=clauses, tables=tables, extracted_refs=refs)
+
+
+def extract_clean_rbi_html(raw_html: str, *, title: str = "RBI Master Direction") -> str:
+    """Extract main regulatory HTML body and leaf annexure tables from ASP.NET portal markup."""
+    try:
+        bs4_mod = importlib.import_module("bs4")
+        BeautifulSoup = bs4_mod.BeautifulSoup  # noqa: N806
+    except ImportError:
+        return raw_html
+
+    soup = BeautifulSoup(raw_html, "lxml")
+    for tag in soup.find_all(["script", "style", "noscript", "header", "footer", "nav"]):
+        tag.decompose()
+    for nav_sel in (".menu", ".centermenu", ".topheader", ".footer", ".breadcrumb", "#mainMenu"):
+        for node in soup.select(nav_sel):
+            node.decompose()
+
+    main = soup.find(id="annual")
+    if main is None:
+        candidates = [node for node in soup.find_all(["div", "td"]) if len(node.get_text(" ", strip=True)) >= 1200]
+        main = min(candidates, key=lambda node: len(str(node)), default=(soup.body or soup))
+
+    # Unwrap outer ASP.NET layout tables (single-row/single-col wrappers or nested table containers)
+    for tbl in list(main.find_all("table")):
+        if tbl.find("table"):
+            tbl.unwrap()
+            continue
+        trows = tbl.find_all("tr")
+        max_cols = max((len(r.find_all(["td", "th"])) for r in trows), default=0)
+        if len(trows) < 2 or max_cols < 2:
+            tbl.unwrap()
+    for tag_name in ("tbody", "thead", "tr", "td", "th"):
+        for el in list(main.find_all(tag_name)):
+            if el.find_parent("table") is None:
+                el.unwrap()
+
+    clean_title = html.escape(" ".join(title.split())[:180] or "RBI Master Direction")
+    return (
+        "<!doctype html><html><head><meta charset='utf-8'>"
+        f"<title>{clean_title}</title></head><body>{main}</body></html>"
+    )
 
 
 def parse_pdf_with_docling(
@@ -174,6 +294,7 @@ def parse_pdf_with_docling(
     source_url: str,
     applies_to: tuple[str, ...],
     link_only: bool = False,
+    max_pages: int = 15,
 ) -> ParsedDocumentResult:
     """Parse a PDF using Docling (isolated to offline ingestion) with annexure table auditing."""
     docling_base = importlib.import_module("docling.datamodel.base_models")
@@ -190,35 +311,76 @@ def parse_pdf_with_docling(
     converter = DocumentConverter(
         format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=pipeline_opts)}
     )
-    conv = converter.convert(str(pdf_path))
-    doc = conv.document
-    markdown = doc.export_to_markdown()
+    conv = converter.convert(str(pdf_path), page_range=(1, max_pages))
+    return _build_docling_result(
+        conv.document,
+        doc_id=doc_id,
+        version=version,
+        effective_from=effective_from,
+        snapshot_tag=snapshot_tag,
+        source_url=source_url,
+        applies_to=applies_to,
+        link_only=link_only,
+        source_label="Docling PDF table check",
+    )
 
-    tables: list[ParsedTableAudit] = []
-    for idx, tbl in enumerate(getattr(doc, "tables", ())):
-        df = tbl.export_to_dataframe(doc=doc)
-        rows = int(df.shape[0])
-        cols = int(df.shape[1])
-        total_cells = max(1, rows * cols)
-        non_empty = int(df.astype(str).map(lambda x: bool(x.strip() and x.strip() != "nan")).sum().sum())
-        ratio = round(non_empty / total_cells, 4)
-        prov = getattr(tbl, "prov", [])
-        page_no = int(getattr(prov[0], "page_no", 1)) if prov else 1
-        headers = tuple(str(col) for col in df.columns.tolist())
-        tables.append(
-            ParsedTableAudit(
-                doc_id=doc_id,
-                table_index=idx + 1,
-                page_number=page_no,
-                row_count=rows,
-                col_count=cols,
-                non_empty_cell_ratio=ratio,
-                headers=headers,
-                verified=rows >= 1 and cols >= 2 and ratio >= 0.5,
-                notes="Docling table structure check",
-            )
-        )
 
+def parse_html_with_docling(
+    html_path: Path,
+    *,
+    doc_id: str,
+    version: date,
+    effective_from: date,
+    snapshot_tag: str,
+    source_url: str,
+    applies_to: tuple[str, ...],
+    title: str = "RBI Master Direction",
+    link_only: bool = False,
+) -> ParsedDocumentResult:
+    """Parse cleaned official HTML document via Docling preserving annexure tables."""
+    docling_conv = importlib.import_module("docling.document_converter")
+    DocumentConverter = docling_conv.DocumentConverter  # noqa: N806
+
+    raw_html = html_path.read_text(encoding="utf-8", errors="ignore")
+    clean_html = extract_clean_rbi_html(raw_html, title=title)
+    clean_path = html_path.with_suffix(".clean.html")
+    clean_path.write_text(clean_html, encoding="utf-8")
+    try:
+        conv = DocumentConverter().convert(str(clean_path))
+    finally:
+        clean_path.unlink(missing_ok=True)
+    return _build_docling_result(
+        conv.document,
+        doc_id=doc_id,
+        version=version,
+        effective_from=effective_from,
+        snapshot_tag=snapshot_tag,
+        source_url=source_url,
+        applies_to=applies_to,
+        link_only=link_only,
+        source_label="Docling RBI HTML annexure check",
+    )
+
+
+def parse_ecfr_xml_to_result(
+    xml_text: str,
+    *,
+    doc_id: str,
+    version: date,
+    effective_from: date,
+    snapshot_tag: str,
+    source_url: str,
+    applies_to: tuple[str, ...],
+) -> ParsedDocumentResult:
+    """Parse official US eCFR XML sections (<DIV8>) into clause records."""
+    sections: list[str] = []
+    for sec_num, inner in _ECFR_DIV8_RE.findall(xml_text):
+        cleaned = html.unescape(_XML_TAG_RE.sub(" ", inner))
+        cleaned = " ".join(cleaned.split())
+        if len(cleaned) < 40:
+            continue
+        sections.append(f"## Section {sec_num}\n{sec_num} {cleaned}")
+    markdown = "\n\n".join(sections)
     clauses = chunk_markdown_to_clauses(
         doc_id=doc_id,
         version=version,
@@ -227,10 +389,10 @@ def parse_pdf_with_docling(
         snapshot_tag=snapshot_tag,
         source_url=source_url,
         applies_to=applies_to,
-        link_only=link_only,
+        link_only=False,
     )
     refs = tuple(dict.fromkeys(_REF_TOKEN_RE.findall(markdown)))
-    return ParsedDocumentResult(doc_id=doc_id, clauses=clauses, tables=tables, extracted_refs=refs)
+    return ParsedDocumentResult(doc_id=doc_id, clauses=clauses, tables=[], extracted_refs=refs)
 
 
 def render_table_audit_markdown(audits: list[ParsedTableAudit]) -> str:

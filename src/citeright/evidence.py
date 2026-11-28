@@ -22,8 +22,13 @@ def _latest_result(suite: str) -> tuple[Path | None, dict[str, Any] | None]:
     candidates = sorted(suite_dir.glob("*/results.json"))
     if not candidates:
         return None, None
-    latest = candidates[-1]
-    return latest, json.loads(latest.read_text(encoding="utf-8"))
+    scored: list[tuple[str, float, str, Path, dict[str, Any]]] = []
+    for p in candidates:
+        payload = json.loads(p.read_text(encoding="utf-8"))
+        scored.append((str(payload.get("timestamp", "")), p.stat().st_mtime, p.as_posix(), p, payload))
+    scored.sort(key=lambda item: (item[0], item[1], item[2]))
+    _, _, _, latest, latest_payload = scored[-1]
+    return latest, latest_payload
 
 
 def _count_audited_tables() -> tuple[int, int]:
@@ -74,9 +79,13 @@ def compile_evidence() -> dict[str, Any]:
         )
 
     if answer is not None and answer_path is not None:
-        is_live = answer.get("mode") == "live"
+        is_measured = answer.get("mode") in {"live", "local_gpu", "neural"}
         r5 = answer["metrics"]["recall_at_5"]
         fa = answer["metrics"]["faithfulness"]
+        ans_model = str(answer.get("resolved_model") or "gemini-3.5-flash-lite")
+        rerank_model = str(answer.get("reranker_model") or "bge-reranker")
+        ans_hw = f"{ans_model} + {rerank_model}" if is_measured else "offline-fixture-smoke"
+        mode_flag = f" MODE={answer['mode']}" if answer.get("mode") != "stub" else ""
         rows.append(
             {
                 "id": "golden-retrieval",
@@ -88,16 +97,14 @@ def compile_evidence() -> dict[str, Any]:
                 "n": int(answer["n"]),
                 "method": f"Golden split={answer['split']} ({answer['mode']})",
                 "verifiability": "V1",
-                "command": f"make eval SUITE=answer SPLIT={answer['split']}",
+                "command": f"make eval SUITE=answer SPLIT={answer['split']}{mode_flag}",
                 "repro_minutes": 1.0,
                 "repro_cost_inr": 0.0,
                 "date": str(answer["timestamp"])[:10],
                 "commit": str(answer["commit"]),
-                "hardware_or_model": "gemini-3.5-flash-lite + bge-reranker"
-                if is_live
-                else "offline-fixture-smoke",
+                "hardware_or_model": ans_hw,
                 "results_path": answer_path.relative_to(REPO_ROOT).as_posix(),
-                "status": "measured" if is_live else "pending_live_run",
+                "status": "measured" if is_measured else "pending_live_run",
             }
         )
         rows.append(
@@ -111,20 +118,25 @@ def compile_evidence() -> dict[str, Any]:
                 "n": int(answer["n"]),
                 "method": f"Citation provenance check ({answer['mode']})",
                 "verifiability": "V1",
-                "command": f"make eval SUITE=answer SPLIT={answer['split']}",
+                "command": f"make eval SUITE=answer SPLIT={answer['split']}{mode_flag}",
                 "repro_minutes": 1.0,
                 "repro_cost_inr": 0.0,
                 "date": str(answer["timestamp"])[:10],
                 "commit": str(answer["commit"]),
-                "hardware_or_model": "gemini-4-hydrogen judge" if is_live else "offline-fixture-smoke",
+                "hardware_or_model": (
+                    "gemini-4-hydrogen judge"
+                    if answer.get("mode") == "live"
+                    else (f"{ans_model} (RTX 3500 Ada 12GB)" if is_measured else "offline-fixture-smoke")
+                ),
                 "results_path": answer_path.relative_to(REPO_ROOT).as_posix(),
-                "status": "measured" if is_live else "pending_live_run",
+                "status": "measured" if is_measured else "pending_live_run",
             }
         )
 
     if ablation is not None and ablation_path is not None:
-        is_live = ablation.get("mode") == "live"
+        is_measured = ablation.get("mode") in {"live", "local_gpu", "neural"}
         best_arm = max(ablation["arms"], key=lambda a: float(a["recall_at_5"]))
+        ab_mode_flag = f" SPLIT={ablation['split']} MODE={ablation['mode']}" if is_measured else ""
         rows.append(
             {
                 "id": "ablation-ladder",
@@ -136,20 +148,21 @@ def compile_evidence() -> dict[str, Any]:
                 "n": int(best_arm["n"]),
                 "method": f"7-arm ladder ({ablation['mode']})",
                 "verifiability": "V1",
-                "command": "make eval SUITE=ablation",
+                "command": f"make eval SUITE=ablation{ab_mode_flag}",
                 "repro_minutes": 1.0,
                 "repro_cost_inr": 0.0,
                 "date": str(ablation["timestamp"])[:10],
                 "commit": str(ablation["commit"]),
-                "hardware_or_model": "Hybrid PG RRF + Reranker",
+                "hardware_or_model": str(ablation.get("hardware_or_model") or "Hybrid PG RRF + Reranker"),
                 "results_path": ablation_path.relative_to(REPO_ROOT).as_posix(),
-                "status": "measured" if is_live else "pending_live_run",
+                "status": "measured" if is_measured else "pending_live_run",
             }
         )
 
     if ifb is not None and ifb_path is not None:
-        is_live = ifb.get("mode") == "live"
+        is_measured = ifb.get("mode") in {"live", "local_gpu", "neural"}
         acc = ifb["accuracy"]
+        ifb_mode_flag = f" SPLIT={ifb.get('split', 'test')} MODE={ifb['mode']}" if is_measured else ""
         rows.append(
             {
                 "id": "indiafinbench",
@@ -161,14 +174,14 @@ def compile_evidence() -> dict[str, Any]:
                 "n": int(ifb["n"]),
                 "method": f"Inspect AI ({ifb['mode']})",
                 "verifiability": "V1",
-                "command": "make eval SUITE=indiafinbench",
+                "command": f"make eval SUITE=indiafinbench{ifb_mode_flag}",
                 "repro_minutes": 1.0,
                 "repro_cost_inr": 0.0,
                 "date": str(ifb["timestamp"])[:10],
                 "commit": str(ifb["commit"]),
                 "hardware_or_model": (
-                    "gemini-3.5-flash-lite"
-                    if is_live
+                    str(ifb.get("resolved_model") or "gemini-3.5-flash-lite")
+                    if is_measured
                     else (
                         "offline-retrieval-proxy"
                         if ifb.get("mode") == "retrieval_smoke"
@@ -176,7 +189,7 @@ def compile_evidence() -> dict[str, Any]:
                     )
                 ),
                 "results_path": ifb_path.relative_to(REPO_ROOT).as_posix(),
-                "status": "measured" if is_live else "pending_live_run",
+                "status": "measured" if is_measured else "pending_live_run",
             }
         )
 

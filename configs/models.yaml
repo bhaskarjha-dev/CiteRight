@@ -97,3 +97,24 @@ aliases:
         rpm_limit: 15
         tpm_limit: 250000
         timeout_s: 20.0
+
+  local-gpu:
+    primary:
+      provider: local_openai
+      model: qwen3-4b-local
+      api_mode: openai_compat
+      base_url: "http://127.0.0.1:8089/v1"
+      rpm_limit: 600
+      tpm_limit: 1000000
+      timeout_s: 45.0
+    fallbacks: []
+
+  local-embed:
+    primary:
+      provider: local
+      model: multilingual-e5-base-onnx
+      dimensions: 768
+      rpm_limit: 10000
+      tpm_limit: 10000000
+      timeout_s: 10.0
+    fallbacks: []

@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "ablation",
+  "split": "test",
+  "mode": "local_gpu",
+  "snapshot_tag": "corpus-2026-11-28",
+  "embed_model": "multilingual-e5-base-onnx",
+  "reranker_model": "bge-reranker-base-onnx",
+  "hardware_or_model": "multilingual-e5-base-onnx + bge-reranker-base-onnx",
+  "dataset_version": "citeright-golden-v2",
+  "commit": "dee65fe",
+  "timestamp": "2026-11-28T10:26:26.122103+00:00",
+  "arms": [
+    {
+      "arm": "lexical_ts_rank_cd",
+      "recall_at_5": 0.4777,
+      "ci_low": 0.4013,
+      "ci_high": 0.5541,
+      "delta_vs_hybrid_rrf": -0.5096,
+      "delta_ci_low": -0.586,
+      "delta_ci_high": -0.4331,
+      "n": 157
+    },
+    {
+      "arm": "lexical_pg_textsearch",
+      "recall_at_5": 0.9936,
+      "ci_low": 0.9809,
+      "ci_high": 1.0,
+      "delta_vs_hybrid_rrf": 0.0064,
+      "delta_ci_low": 0.0,
+      "delta_ci_high": 0.0191,
+      "n": 157
+    },
+    {
+      "arm": "dense",
+      "recall_at_5": 0.9936,
+      "ci_low": 0.9809,
+      "ci_high": 1.0,
+      "delta_vs_hybrid_rrf": 0.0064,
+      "delta_ci_low": 0.0,
+      "delta_ci_high": 0.0191,
+      "n": 157
+    },
+    {
+      "arm": "hybrid_rrf",
+      "recall_at_5": 0.9873,
+      "ci_low": 0.9682,
+      "ci_high": 1.0,
+      "delta_vs_hybrid_rrf": 0.0,
+      "delta_ci_low": 0.0,
+      "delta_ci_high": 0.0,
+      "n": 157
+    },
+    {
+      "arm": "hybrid_rerank",
+      "recall_at_5": 0.9873,
+      "ci_low": 0.9682,
+      "ci_high": 1.0,
+      "delta_vs_hybrid_rrf": 0.0,
+      "delta_ci_low": -0.0255,
+      "delta_ci_high": 0.0255,
+      "n": 157
+    },
+    {
+      "arm": "hybrid_rerank_contextual",
+      "recall_at_5": 0.9936,
+      "ci_low": 0.9809,
+      "ci_high": 1.0,
+      "delta_vs_hybrid_rrf": 0.0064,
+      "delta_ci_low": -0.0127,
+      "delta_ci_high": 0.0318,
+      "n": 157
+    },
+    {
+      "arm": "long_context_baseline",
+      "recall_at_5": 0.9299,
+      "ci_low": 0.8854,
+      "ci_high": 0.9682,
+      "delta_vs_hybrid_rrf": -0.0573,
+      "delta_ci_low": -0.1019,
+      "delta_ci_high": -0.0191,
+      "n": 157
+    }
+  ]
+}

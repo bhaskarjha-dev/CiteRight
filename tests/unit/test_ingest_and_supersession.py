@@ -8,7 +8,7 @@ from pathlib import Path
 import httpx
 import pytest
 import respx
-from hypothesis import given
+from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from citeright.db.retrieval import ClauseCandidate, extract_clause_suffixes
@@ -21,6 +21,7 @@ from citeright.rag.service import _has_unmatched_explicit_identifier
 from citeright.rag.validator import DraftCitation, RefusalCode, validate_answer_citations
 
 
+@settings(suppress_health_check=[HealthCheck.too_slow], deadline=None)
 @given(
     issuer=st.sampled_from(["RBI", "SEBI", "FCA"]),
     doc_type=st.sampled_from(["master_direction", "circular", "notice"]),

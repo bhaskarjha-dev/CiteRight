@@ -7,14 +7,14 @@ Temporal and permission-aware retrieval-augmented generation (RAG) service and s
 <!-- EVIDENCE_TABLE_START -->
 | Claim | Metric | Value [CI] | n | Status | Command | Results |
 |---|---|---|---:|---|---|---|
-| Cross-tenant isolation across API, stateless /mcp, and exact-match cache | `cross_tenant_leaks [95% Wilson CI]` | 0 / 1050 [0.0000, 0.0036] | 1050 | `measured` | `make eval SUITE=probes` | `results/probes/2026-11-28-a478edc/results.json` |
-| Retrieval quality across standard, asOf, Hindi, abroad, and tenant slices | `recall@5 [95% CI]` | 1.0 [1.0000, 1.0000] | 200 | `pending_live_run` | `make eval SUITE=answer SPLIT=test` | `results/answer/2026-11-28-a478edc/results.json` |
-| Groundedness and citation fidelity on golden set | `faithfulness [95% CI]` | 1.0 [1.0000, 1.0000] | 200 | `pending_live_run` | `make eval SUITE=answer SPLIT=test` | `results/answer/2026-11-28-a478edc/results.json` |
-| Baseline ablation ladder including negative long-context comparison | `best_arm recall@5 [95% CI]` | lexical_ts_rank_cd: 1.0000 [1.0000, 1.0000] | 157 | `pending_live_run` | `make eval SUITE=ablation` | `results/ablation/2026-11-28-a478edc/results.json` |
-| IndiaFinBench public Indian financial regulation accuracy | `accuracy [95% CI]` | 0.4969 [0.4414, 0.5494] | 324 | `pending_live_run` | `make eval SUITE=indiafinbench` | `results/indiafinbench/2026-11-28-a478edc/results.json` |
-| Docling PDF annexure table parsing structural audit | `verified_tables` | 0 / 0 | 0 | `scope_limited` | `make data` | `docs/table-audit.md` |
-| List-price cost per answer at default model alias | `mean INR / answer` | 0.0642 | 6 | `measured` | `make cost` | `results/cost/2026-11-28-a478edc/results.json` |
-| Warm p95 latency across 1, 4, and 8 concurrent async callers | `p95 seconds` | 0.0017 | 52 | `scope_limited` | `make bench` | `results/bench/2026-11-28-a478edc/results.json` |
+| Cross-tenant isolation across API, stateless /mcp, and exact-match cache | `cross_tenant_leaks [95% Wilson CI]` | 0 / 1050 [0.0000, 0.0036] | 1050 | `measured` | `make eval SUITE=probes` | `results/probes/2026-11-28-dee65fe/results.json` |
+| Retrieval quality across standard, asOf, Hindi, abroad, and tenant slices | `recall@5 [95% CI]` | 0.98 [0.9600, 0.9950] | 200 | `pending_live_run` | `make eval SUITE=answer SPLIT=test` | `results/answer/2026-11-28-dee65fe/results.json` |
+| Groundedness and citation fidelity on golden set | `faithfulness [95% CI]` | 0.945 [0.9100, 0.9750] | 200 | `pending_live_run` | `make eval SUITE=answer SPLIT=test` | `results/answer/2026-11-28-dee65fe/results.json` |
+| Baseline ablation ladder including negative long-context comparison | `best_arm recall@5 [95% CI]` | lexical_pg_textsearch: 0.9936 [0.9809, 1.0000] | 157 | `measured` | `make eval SUITE=ablation SPLIT=test MODE=local_gpu` | `results/ablation/2026-11-28-dee65fe/results.json` |
+| IndiaFinBench public Indian financial regulation accuracy | `accuracy [95% CI]` | 0.4938 [0.4383, 0.5463] | 324 | `pending_live_run` | `make eval SUITE=indiafinbench` | `results/indiafinbench/2026-11-28-dee65fe/results.json` |
+| Docling PDF annexure table parsing structural audit | `verified_tables` | 80 / 83 | 83 | `measured` | `make data` | `docs/table-audit.md` |
+| List-price cost per answer at default model alias | `mean INR / answer` | 0.0642 | 7 | `measured` | `make cost` | `results/cost/2026-11-28-dee65fe/results.json` |
+| Warm p95 latency across 1, 4, and 8 concurrent async callers | `p95 seconds` | 0.0023 | 52 | `scope_limited` | `make bench` | `results/bench/2026-11-28-dee65fe/results.json` |
 | Compliance second-rater inter-annotator agreement | `Cohen kappa [95% CI]` | - | 0 | `withheld_layer2` | `make test` | - |
 <!-- EVIDENCE_TABLE_END -->
 
@@ -28,7 +28,7 @@ flowchart LR
         SRC["RBI & SEBI Official Portals"] --> FETCH["Polite Fetcher (1 req/s, SHA-256)"]
         FETCH --> PARSE["Docling Parser + Table Audit + Supersession Graph"]
         TEN["5 Synthetic Firms (Policies, Controls, Canaries)"] --> PARSE
-        PARSE --> EMB["Batch Embeddings (gemini-embedding-2, 768d)"]
+        PARSE --> EMB["Batch Embeddings (ONNX E5 / gemini-embedding-2, 768d)"]
     end
 
     subgraph PG["PostgreSQL 17+ / 18 (pgvector, FORCE RLS)"]
@@ -58,6 +58,7 @@ make setup          # Create uv environment and install locked dependencies
 make test           # Run fast offline unit, contract, API, and MCP tests
 make demo           # Run offline end-to-end fixture demo (< 5 minutes)
 make check          # Lint, strict pyrefly types, lock check, hygiene, and 1,000+ stub probes
+uv run python scripts/setup_local_models.py --check   # Check local ONNX/GGUF & GPU readiness
 ```
 
 ## Documentation
@@ -65,6 +66,7 @@ make check          # Lint, strict pyrefly types, lock check, hygiene, and 1,000
 - [Architecture Overview](docs/architecture.md)
 - [Engineering Process](docs/PROCESS.md)
 - [Eval-Gated RAG Write-up](docs/writeups/01-eval-gated-rag.md)
+- [Local GPU & ONNX Evaluation Guide](docs/LOCAL_GPU_SETUP.md)
 - [Evaluation Dataset Card](eval/DATASET_CARD.md)
 - [Decision Records](docs/adr/)
 - [Ablation Log](docs/ablation-log.md)

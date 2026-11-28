@@ -104,7 +104,7 @@ async def test_bench_billing_reconciliation_gate_and_demo(tmp_path: Path) -> Non
     assert gate_ok["passed"] is True
 
     fake_repo = tmp_path / "repo"
-    for folder in ("eval/golden", "results", "contracts/c8"):
+    for folder in ("eval/golden", "results", "contracts/c8", "docs"):
         shutil.copytree(REPO_ROOT / folder, fake_repo / folder)
     shutil.copy2(REPO_ROOT / "holdout.toml", fake_repo / "holdout.toml")
     shutil.copy2(REPO_ROOT / "evidence.json", fake_repo / "evidence.json")

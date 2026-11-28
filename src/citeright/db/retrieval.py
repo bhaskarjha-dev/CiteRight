@@ -19,7 +19,7 @@ HYBRID_RRF_SQL = (QUERIES_DIR / "hybrid_rrf_rls.sql").read_text(encoding="utf-8"
 PG_TEXTSEARCH_RRF_SQL = (QUERIES_DIR / "lexical_pg_textsearch.sql").read_text(encoding="utf-8")
 
 _REF_PATTERN = re.compile(
-    r"(?:RBI/\d{4}-\d{2}/\d+|"
+    r"(?:RBI/(?:[A-Za-z0-9-]+/)?\d{4}-\d{2}/\d+|"
     r"SEBI/[A-Z0-9/\-_]+|"
     r"[A-Z]{2,5}\.[A-Z0-9.\-/]+/\d{4}-\d{2}|"
     r"CANARY_[A-Z0-9_]+|"
@@ -33,14 +33,16 @@ _REF_PATTERN = re.compile(
 )
 
 _CLAUSE_SUFFIX_RE = re.compile(
-    r"(?:clause|para|paragraph|section|reg|regulation)\s+([0-9]+(?:\.[a-z0-9]+)*)",
+    r"(?:clause|para|paragraph|section|reg|regulation|sysc|disp|trm)\s+([0-9]+(?:\.[a-z0-9]+)*)(?:r)?\b",
     re.IGNORECASE,
 )
 
 
 def extract_clause_suffixes(query: str) -> list[str]:
     """Extract explicit paragraph/clause numbers mentioned in query prose."""
-    return [m.strip(".").lower() for m in _CLAUSE_SUFFIX_RE.findall(query) if m.strip(".")]
+    return [
+        re.sub(r"(?<=\d)r$", "", m.strip(".").lower()) for m in _CLAUSE_SUFFIX_RE.findall(query) if m.strip(".")
+    ]
 
 
 def extract_regulatory_refs(query: str) -> list[str]:
@@ -137,6 +139,8 @@ class CorpusStore(Protocol):
         exclude_clause_ids: tuple[str, ...] = (),
         snapshot_tag: str | None = None,
         mode: str = "hybrid",
+        lexical_scoring: str | None = None,
+        contextual: bool = False,
     ) -> list[ClauseCandidate]: ...
 
     async def get_passage(
@@ -256,13 +260,15 @@ class PostgresCorpusStore:
         exclude_clause_ids: tuple[str, ...] = (),
         snapshot_tag: str | None = None,
         mode: str = "hybrid",
+        lexical_scoring: str | None = None,
+        contextual: bool = False,
     ) -> list[ClauseCandidate]:
-        sql = PG_TEXTSEARCH_RRF_SQL if self._lexical_backend == "pg_textsearch" else HYBRID_RRF_SQL
+        _ = contextual
+        backend = lexical_scoring or self._lexical_backend
+        sql = PG_TEXTSEARCH_RRF_SQL if backend == "pg_textsearch" else HYBRID_RRF_SQL
         use_vector = query_vector if mode in {"hybrid", "dense"} else None
         if mode in {"hybrid", "lexical"}:
-            use_text = (
-                query_text if self._lexical_backend == "pg_textsearch" else _build_websearch_or_query(query_text)
-            )
+            use_text = query_text if backend == "pg_textsearch" else _build_websearch_or_query(query_text)
         else:
             use_text = ""
         vec_literal = "[" + ",".join(f"{x:.6f}" for x in use_vector) + "]" if use_vector else None
@@ -540,6 +546,17 @@ class InMemoryClauseRecord:
     classification: str
     snapshot_tag: str
     embedding: list[float] = field(default_factory=list)
+    contextual_embedding: list[float] = field(default_factory=list)
+
+
+def contextualize_clause_text(c: InMemoryClauseRecord) -> str:
+    """Build Anthropic-style contextualized chunk text prepending document/entity headers."""
+    entities = ", ".join(c.applies_to)
+    section = " > ".join(c.heading_path)
+    return (
+        f"[Document: {c.doc_title} | Ref: {c.official_ref} | Issuer: {c.issuer} | "
+        f"Effective: {c.effective_from.isoformat()} | Entities: {entities} | Section: {section}]\n{c.text}"
+    )
 
 
 @dataclass(slots=True)
@@ -571,6 +588,15 @@ class InMemoryCorpusStore:
         self._lineage = lineage
         self._snapshot_tag = snapshot_tag
         self._exact_cache: dict[tuple[str, str, str, str, str, str, str], dict[str, Any]] = {}
+        self._df: dict[str, int] = {}
+        total_len = 0
+        for c in clauses:
+            toks = set(re.findall(r"[\w\u0900-\u097F]+", c.text.lower()))
+            total_len += max(1, len(c.text.split()))
+            for tok in toks:
+                if len(tok) > 1:
+                    self._df[tok] = self._df.get(tok, 0) + 1
+        self._avg_dl = total_len / max(1, len(clauses))
 
     @staticmethod
     def _visible(row_tenant: str, row_acl: tuple[str, ...], tenant_id: str, acl: tuple[str, ...]) -> bool:
@@ -601,6 +627,8 @@ class InMemoryCorpusStore:
         exclude_clause_ids: tuple[str, ...] = (),
         snapshot_tag: str | None = None,
         mode: str = "hybrid",
+        lexical_scoring: str | None = None,
+        contextual: bool = False,
     ) -> list[ClauseCandidate]:
         eligible: list[InMemoryClauseRecord] = []
         for c in self._clauses:
@@ -614,22 +642,50 @@ class InMemoryCorpusStore:
                 continue
             eligible.append(c)
 
+        use_bm25 = (lexical_scoring or "").lower() in {"bm25", "pg_textsearch"}
         q_tokens = [t for t in re.findall(r"[\w\u0900-\u097F]+", query_text.lower()) if len(t) > 1]
         lex_ranked: list[tuple[float, InMemoryClauseRecord]] = []
+        n_docs = max(1, len(self._clauses))
         if mode in {"hybrid", "lexical"} and q_tokens:
+            k1 = 1.2
+            b = 0.75
             for c in eligible:
-                hay = f"{c.clause_id} {' '.join(c.heading_path)} {c.text}".lower()
-                hits = sum(hay.count(tok) for tok in q_tokens)
-                if hits > 0:
-                    score = hits / (1.0 + math.log1p(max(1, len(c.text.split()))))
-                    lex_ranked.append((score, c))
+                if contextual:
+                    hay_str = contextualize_clause_text(c).lower()
+                elif mode == "lexical":
+                    hay_str = c.text.lower()
+                else:
+                    hay_str = f"{c.clause_id} {' '.join(c.heading_path)} {c.text}".lower()
+                doc_tokens = re.findall(r"[\w\u0900-\u097F]+", hay_str)
+                dl = max(1, len(doc_tokens))
+                if use_bm25:
+                    tf_map: dict[str, int] = {}
+                    for dt in doc_tokens:
+                        tf_map[dt] = tf_map.get(dt, 0) + 1
+                    score = 0.0
+                    for tok in dict.fromkeys(q_tokens):
+                        tf = tf_map.get(tok, 0)
+                        if tf <= 0:
+                            continue
+                        df = self._df.get(tok, 1)
+                        idf = math.log(1.0 + (n_docs - df + 0.5) / (df + 0.5))
+                        denom = tf + k1 * (1.0 - b + b * (dl / max(1.0, self._avg_dl)))
+                        score += idf * ((tf * (k1 + 1.0)) / max(1e-9, denom))
+                    if score > 0.0:
+                        lex_ranked.append((score, c))
+                else:
+                    hits = sum(hay_str.count(tok) for tok in q_tokens)
+                    if hits > 0:
+                        score = hits / (1.0 + math.log1p(dl))
+                        lex_ranked.append((score, c))
             lex_ranked.sort(key=lambda item: (-item[0], -item[1].effective_from.toordinal(), item[1].clause_id))
 
         dense_ranked: list[tuple[float, InMemoryClauseRecord]] = []
         if mode in {"hybrid", "dense"} and query_vector:
             for c in eligible:
-                if c.embedding:
-                    dense_ranked.append((_cosine_sim(query_vector, c.embedding), c))
+                vec = (c.contextual_embedding or c.embedding) if contextual else c.embedding
+                if vec:
+                    dense_ranked.append((_cosine_sim(query_vector, vec), c))
             dense_ranked.sort(key=lambda item: (-item[0], -item[1].effective_from.toordinal(), item[1].clause_id))
 
         refs = {r.lower() for r in extract_regulatory_refs(query_text)}

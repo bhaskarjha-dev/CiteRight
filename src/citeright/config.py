@@ -135,6 +135,12 @@ class Settings:
     )
     lexical_backend: str = field(default_factory=lambda: os.environ.get("CITERIGHT_LEXICAL_BACKEND", "ts_rank_cd"))
     rerank_backend: str = field(default_factory=lambda: os.environ.get("CITERIGHT_RERANK_BACKEND", "lexical"))
+    rerank_model_dir: str | None = field(default_factory=lambda: os.environ.get("CITERIGHT_RERANK_MODEL_DIR"))
+    embed_model_dir: str | None = field(default_factory=lambda: os.environ.get("CITERIGHT_EMBED_MODEL_DIR"))
+    use_local_embed: bool = field(
+        default_factory=lambda: os.environ.get("CITERIGHT_USE_LOCAL_EMBED", "false").lower() == "true"
+    )
+    local_llm_url: str | None = field(default_factory=lambda: os.environ.get("CITERIGHT_LOCAL_LLM_URL"))
     models_config_path: Path = field(
         default_factory=lambda: Path(
             os.environ.get("CITERIGHT_MODELS_CONFIG", str(REPO_ROOT / "configs/models.yaml"))
@@ -149,6 +155,9 @@ class Settings:
         default_factory=lambda: os.environ.get("CITERIGHT_TRACE_LOG_CONTENT", "false").lower() == "true"
     )
     otlp_endpoint: str | None = field(default_factory=lambda: os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT"))
+    default_model_alias: str = field(
+        default_factory=lambda: os.environ.get("CITERIGHT_MODEL_ALIAS", "chat-default")
+    )
     prompt_version: str = "v1"
 
 

@@ -126,11 +126,12 @@ def run_bench_cli(
     *,
     concurrency_spec: str = "1,4,8",
     cloud: bool = False,
+    mode: str = "stub",
     url: str | None = None,
     token: str | None = None,
     billed_inr: float | None = None,
 ) -> int:
-    """CLI entrypoint for `make bench` (offline ASGI or live Cloud Run IAP sweep)."""
+    """CLI entrypoint for `make bench` (offline ASGI, local_gpu ASGI, or live Cloud Run IAP sweep)."""
     from citeright.api.app import create_app
     from citeright.auth.oauth import OAuth21Verifier
     from citeright.testing_oidc import EphemeralOIDCIssuer
@@ -168,17 +169,41 @@ def run_bench_cli(
             summary["billing_reconciliation"] = reconcile_billing_delta(est_total, billed_val)
     else:
         issuer = EphemeralOIDCIssuer()
+        is_local_gpu = mode == "local_gpu"
         cfg = Settings(
             oauth_issuer=issuer.issuer,
             oauth_audience=issuer.audience,
             oauth_protected_resource_url=issuer.audience,
+            rerank_backend="onnx" if is_local_gpu else "lexical",
+            default_model_alias="local-gpu" if is_local_gpu else "chat-default",
         )
         verifier = OAuth21Verifier(
             expected_issuer=issuer.issuer,
             expected_audience=issuer.audience,
             jwks=issuer.jwks(),
         )
-        app = create_app(settings=cfg, verifier=verifier, offline_mode=True)
+        app_store = None
+        app_router = None
+        if is_local_gpu:
+            from citeright.eval.runner import _resolve_snapshot_dir
+            from citeright.ingest.fixtures import load_inmemory_fixture_store, load_inmemory_snapshot_store
+            from citeright.llm import ModelRouter
+
+            snap_dir = _resolve_snapshot_dir(None)
+            app_store = (
+                load_inmemory_snapshot_store(snap_dir, use_local_embed=True)
+                if snap_dir is not None
+                else load_inmemory_fixture_store(cfg.snapshot_tag, use_local_embed=True)
+            )
+            app_router = ModelRouter(offline_mode=False, use_local_embed=True)
+
+        app = create_app(
+            settings=cfg,
+            store=app_store,
+            router=app_router,
+            verifier=verifier,
+            offline_mode=not is_local_gpu,
+        )
         tok = issuer.issue_token(
             sub="bench-user-a",
             tenant_id="tenant_a",
@@ -196,7 +221,7 @@ def run_bench_cli(
                 )
 
         summary = asyncio.run(_run_local())
-        summary["mode"] = "offline_asgi_fixture"
+        summary["mode"] = "local_gpu_asgi" if is_local_gpu else "offline_asgi_fixture"
 
     day_dir = REPO_ROOT / "results/bench" / f"{datetime.now(UTC).date().isoformat()}-{git_commit_sha(short=True)}"
     day_dir.mkdir(parents=True, exist_ok=True)

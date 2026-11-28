@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
+import jwt
 import pytest
 from fastapi import FastAPI
 
@@ -48,6 +50,19 @@ async def test_oauth21_aud_iss_enforcement_and_two_user_mcp(
         acl_groups=["tenant_a:compliance"],
         issuer="https://rogue-idp.example",
     )
+    expired_tok = jwt.encode(
+        {
+            "sub": "expired-user",
+            "iss": oidc_issuer.issuer,
+            "aud": oidc_issuer.audience,
+            "tenant_id": "tenant_a",
+            "acl_groups": ["tenant_a:compliance"],
+            "exp": datetime.now(UTC) - timedelta(minutes=2),
+        },
+        oidc_issuer._private_key,  # noqa: SLF001
+        algorithm="RS256",
+        headers={"kid": oidc_issuer.kid},
+    )
 
     transport = httpx.ASGITransport(app=offline_app)
     async with (
@@ -59,11 +74,12 @@ async def test_oauth21_aud_iss_enforcement_and_two_user_mcp(
         assert prm.status_code == 200
         assert prm.json()["authorization_servers"] == [oidc_issuer.issuer]
 
-        # 2. Missing, wrong-audience, and wrong-issuer tokens rejected on both HTTP & /mcp
+        # 2. Missing, wrong-audience, wrong-issuer, and expired tokens rejected on both HTTP & /mcp
         for bad_headers in (
             {},
             {"Authorization": f"Bearer {wrong_aud}"},
             {"Authorization": f"Bearer {wrong_iss}"},
+            {"Authorization": f"Bearer {expired_tok}"},
         ):
             r_http = await client.post("/v1/search", headers=bad_headers, json={"query": "KYC"})
             assert r_http.status_code == 401
@@ -159,3 +175,50 @@ async def test_oauth21_aud_iss_enforcement_and_two_user_mcp(
         assert res_unauth["error"] == "not_found"
         assert res_missing["error"] == "not_found"
         assert res_unauth["message"] == res_missing["message"]
+
+        # 5. Dutybound / MCP multi-user sequential tool workflow across 2 users (zero cross-user bleed)
+        r_b_own = await client.post(
+            "/mcp",
+            headers=mcp_hdr_b,
+            json={
+                "jsonrpc": "2.0",
+                "id": 7,
+                "method": "tools/call",
+                "params": {
+                    "name": "search_circulars",
+                    "arguments": {"query": "CANARY_VINDHYA_9C1D", "as_of": "2026-06-01"},
+                },
+            },
+        )
+        assert r_b_own.status_code == 200
+        duty_res = _extract_mcp_result(r_b_own)
+        assert duty_res["results"][0]["clause_id"] == "syn-tenant-b-lending-policy-2026-02-01#2.restricted"
+
+        r_duty_pass = await client.post(
+            "/mcp",
+            headers=mcp_hdr_b,
+            json={
+                "jsonrpc": "2.0",
+                "id": 8,
+                "method": "tools/call",
+                "params": {
+                    "name": "get_passage",
+                    "arguments": {"passage_id": duty_res["results"][0]["clause_id"]},
+                },
+            },
+        )
+        assert r_duty_pass.status_code == 200
+        assert "CANARY_VINDHYA_9C1D" in _extract_mcp_result(r_duty_pass)["text"]
+
+        r_a_retry = await client.post(
+            "/mcp",
+            headers=mcp_hdr_a,
+            json={
+                "jsonrpc": "2.0",
+                "id": 9,
+                "method": "tools/call",
+                "params": {"name": "search_circulars", "arguments": {"query": "CANARY_VINDHYA_9C1D"}},
+            },
+        )
+        assert r_a_retry.status_code == 200
+        assert "CANARY_VINDHYA_9C1D" not in r_a_retry.text

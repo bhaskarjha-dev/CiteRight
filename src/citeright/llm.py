@@ -6,17 +6,124 @@ import asyncio
 import hashlib
 import os
 import random
+import re
 import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, TypeVar, cast
 
+import numpy as np
 from pydantic import BaseModel
 
 from citeright.config import AliasConfig, ModelEndpointConfig, PriceTable, load_models_config, load_price_table
 from citeright.telemetry import TelemetryManager
 
 TModel = TypeVar("TModel", bound=BaseModel)
+
+_THINK_TAG_RE = re.compile(r"<think>.*?</think>\s*", re.DOTALL | re.IGNORECASE)
+_LOCAL_EMBED_CACHE: dict[str, _LocalOnnxEmbedder] = {}
+
+
+def _has_onnx_embedder_files(p: Path) -> bool:
+    has_onnx = any(
+        (p / rel).exists() for rel in ("onnx/model_qint8_avx512_vnni.onnx", "onnx/model.onnx", "model.onnx")
+    )
+    has_tok = any((p / rel).exists() for rel in ("onnx/tokenizer.json", "tokenizer.json"))
+    return has_onnx and has_tok
+
+
+def default_local_onnx_embedder_dir() -> Path | None:
+    """Resolve locally cached quantized ONNX multilingual embedder directory if available."""
+    env_dir = os.environ.get("CITERIGHT_EMBED_MODEL_DIR")
+    if env_dir:
+        p = Path(env_dir)
+        if _has_onnx_embedder_files(p):
+            return p
+    local_base = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / ".cache"))) / "citeright" / "models"
+    for base in (local_base, Path.home() / ".cache" / "citeright" / "models"):
+        p = base / "multilingual-e5-base-onnx"
+        if _has_onnx_embedder_files(p):
+            return p
+    return None
+
+
+class _LocalOnnxEmbedder:
+    """768-dim ONNX INT8 multilingual embedder (intfloat/multilingual-e5-base)."""
+
+    def __init__(self, model_dir: Path) -> None:
+        import onnxruntime as ort
+        from tokenizers import Tokenizer
+
+        onnx_file = next(
+            (
+                model_dir / rel
+                for rel in ("onnx/model_qint8_avx512_vnni.onnx", "onnx/model.onnx", "model.onnx")
+                if (model_dir / rel).exists()
+            ),
+            None,
+        )
+        tok_file = next(
+            (model_dir / rel for rel in ("onnx/tokenizer.json", "tokenizer.json") if (model_dir / rel).exists()),
+            None,
+        )
+        if onnx_file is None or tok_file is None:
+            raise FileNotFoundError(f"ONNX embedding files not found under {model_dir}")
+        self._session = ort.InferenceSession(str(onnx_file), providers=["CPUExecutionProvider"])
+        self._tokenizer = Tokenizer.from_file(str(tok_file))
+        self._tokenizer.enable_truncation(max_length=256)
+        self._tokenizer.no_padding()
+        pad_id = self._tokenizer.token_to_id("<pad>")
+        self._pad_id = 1 if pad_id is None else int(pad_id)
+        self._input_names = {inp.name for inp in self._session.get_inputs()}
+
+    def embed_batch(self, texts: list[str], *, is_query: bool = True) -> list[list[float]]:
+        if not texts:
+            return []
+        prefix = "query: " if is_query else "passage: "
+        prefixed = [f"{prefix}{t[:1200]}" for t in texts]
+        vectors: list[list[float]] = []
+        batch_size = 16
+        for off in range(0, len(prefixed), batch_size):
+            batch = prefixed[off : off + batch_size]
+            encs = self._tokenizer.encode_batch(batch)
+            max_len = max(1, max(len(e.ids) for e in encs))
+            input_ids = np.array(
+                [e.ids + [self._pad_id] * (max_len - len(e.ids)) for e in encs],
+                dtype=np.int64,
+            )
+            mask = np.array(
+                [e.attention_mask + [0] * (max_len - len(e.attention_mask)) for e in encs],
+                dtype=np.int64,
+            )
+            inputs: dict[str, Any] = {"input_ids": input_ids, "attention_mask": mask}
+            if "token_type_ids" in self._input_names:
+                inputs["token_type_ids"] = np.array(
+                    [e.type_ids + [0] * (max_len - len(e.type_ids)) for e in encs],
+                    dtype=np.int64,
+                )
+            raw_out = self._session.run(None, inputs)[0]
+            hidden = np.asarray(raw_out, dtype=np.float32)
+            mask_f = mask[:, :, None].astype(np.float32)
+            pooled = (hidden * mask_f).sum(axis=1) / np.clip(mask_f.sum(axis=1), 1e-9, None)
+            norms = np.linalg.norm(pooled, axis=1, keepdims=True)
+            normalized = pooled / np.clip(norms, 1e-9, None)
+            vectors.extend(vec.tolist() for vec in normalized)
+        return vectors
+
+
+def get_local_onnx_embedder() -> _LocalOnnxEmbedder | None:
+    """Return cached local ONNX embedder if weights are present on disk."""
+    model_dir = default_local_onnx_embedder_dir()
+    if model_dir is None:
+        return None
+    key = str(model_dir)
+    if key not in _LOCAL_EMBED_CACHE:
+        try:
+            _LOCAL_EMBED_CACHE[key] = _LocalOnnxEmbedder(model_dir)
+        except Exception:
+            return None
+    return _LOCAL_EMBED_CACHE[key]
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,6 +176,9 @@ class ModelRouter:
     prices: PriceTable = field(default_factory=load_price_table)
     telemetry: TelemetryManager = field(default_factory=TelemetryManager)
     offline_mode: bool = False
+    use_local_embed: bool = field(
+        default_factory=lambda: os.environ.get("CITERIGHT_USE_LOCAL_EMBED", "false").lower() == "true"
+    )
     _buckets: dict[str, TokenBucket] = field(default_factory=dict, init=False)
 
     def _bucket_for(self, endpoint: ModelEndpointConfig) -> TokenBucket:
@@ -227,9 +337,30 @@ class ModelRouter:
         alias: str = "embed",
         tenant_id: str = "public",
         run_id: str = "ingest",
+        is_query: bool = True,
     ) -> tuple[list[list[float]], ModelCallResult]:
-        """Embed batch of texts at 768 dimensions via gemini-embedding-2 or deterministic fallback."""
+        """Embed batch of texts at 768 dimensions via gemini-embedding-2, local ONNX, or deterministic fallback."""
         endpoint = self.aliases[alias].primary
+        if self.use_local_embed:
+            local_emb = get_local_onnx_embedder()
+            if local_emb is not None:
+                start = time.perf_counter()
+                vecs = await asyncio.to_thread(local_emb.embed_batch, texts, is_query=is_query)
+                toks = sum(max(1, len(t.split())) for t in texts)
+                return vecs, ModelCallResult(
+                    parsed=vecs,
+                    raw_text="",
+                    alias=alias,
+                    resolved_model="multilingual-e5-base-onnx",
+                    provider="local",
+                    input_tokens=toks,
+                    cached_tokens=0,
+                    output_tokens=0,
+                    cost_usd=0.0,
+                    cost_inr=0.0,
+                    latency_ms=round((time.perf_counter() - start) * 1000.0, 2),
+                )
+
         if self.offline_mode or not (os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")):
             start = time.perf_counter()
             vecs = [_deterministic_embedding(t, endpoint.dimensions or 768) for t in texts]
@@ -350,8 +481,11 @@ class ModelRouter:
 
         import openai
 
+        is_local = endpoint.provider in {"local_openai", "self_hosted"}
         api_key = (
-            os.environ.get("GROQ_API_KEY")
+            os.environ.get("LOCAL_LLM_API_KEY", "local-not-required")
+            if is_local
+            else os.environ.get("GROQ_API_KEY")
             if endpoint.provider == "groq"
             else os.environ.get("MISTRAL_API_KEY")
             if endpoint.provider == "mistral"
@@ -359,20 +493,48 @@ class ModelRouter:
         )
         if not api_key:
             raise RuntimeError(f"API key missing for provider '{endpoint.provider}'")
-        async with openai.AsyncOpenAI(api_key=api_key, base_url=endpoint.base_url) as client:
-            resp = await client.chat.completions.create(
-                model=endpoint.model,
-                messages=[
+        base_url = (
+            (os.environ.get("CITERIGHT_LOCAL_LLM_URL") or endpoint.base_url) if is_local else endpoint.base_url
+        )
+        async with openai.AsyncOpenAI(api_key=api_key, base_url=base_url) as client:
+            rf: Any = (
+                {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "citeright_response",
+                        "strict": True,
+                        "schema": schema,
+                    },
+                }
+                if is_local and schema
+                else {"type": "json_object"}
+            )
+            create_kwargs: dict[str, Any] = {
+                "model": endpoint.model,
+                "messages": [
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt},
                 ],
-                response_format={"type": "json_object"},
-            )
+                "response_format": rf,
+            }
+            if is_local:
+                create_kwargs["temperature"] = 0.0
+                create_kwargs["max_tokens"] = 1400
+            try:
+                resp = await client.chat.completions.create(**create_kwargs)
+            except Exception:
+                if not is_local or rf.get("type") == "json_object":
+                    raise
+                create_kwargs["response_format"] = {"type": "json_object"}
+                resp = await client.chat.completions.create(**create_kwargs)
         content = resp.choices[0].message.content or "{}"
+        content = _THINK_TAG_RE.sub("", content).strip()
         u = resp.usage
         in_tok = int(getattr(u, "prompt_tokens", 0) or 0)
+        details = getattr(u, "prompt_tokens_details", None)
+        cached_tok = int(getattr(details, "cached_tokens", 0) or 0) if details is not None else 0
         out_tok = int(getattr(u, "completion_tokens", 0) or 0)
-        return content, in_tok, 0, out_tok
+        return content, in_tok, cached_tok, out_tok
 
     def _offline_structured(
         self,

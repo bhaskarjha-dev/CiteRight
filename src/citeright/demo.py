@@ -115,7 +115,7 @@ async def _run_demo_async() -> int:
         # Export OpenAPI 3.1 contract snapshot
         openapi_path = REPO_ROOT / "contracts/c3/openapi.json"
         openapi_path.parent.mkdir(parents=True, exist_ok=True)
-        openapi_path.write_text(json.dumps(app.openapi(), indent=2), encoding="utf-8")
+        openapi_path.write_bytes((json.dumps(app.openapi(), indent=2) + "\n").encode("utf-8"))
 
     print("[demo] 2024-06-01 answer:", hist["citations"][0]["clause_id"], "|", hist["answer"][:110])
     print("[demo] 2026-06-01 answer:", curr["citations"][0]["clause_id"], "|", curr["answer"][:110])

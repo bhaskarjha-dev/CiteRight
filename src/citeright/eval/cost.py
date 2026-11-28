@@ -22,7 +22,12 @@ def compute_cost_report() -> dict[str, Any]:
 
     comparison: list[dict[str, Any]] = []
     for model_name, entry in prices.models.items():
-        if model_name in {"gemini-embedding-2", "bge-reranker-v2-m3-local", "qwen3-embedding-0.6b-local"}:
+        if model_name in {
+            "gemini-embedding-2",
+            "bge-reranker-v2-m3-local",
+            "qwen3-embedding-0.6b-local",
+            "multilingual-e5-base-onnx",
+        }:
             continue
         gen_usd, gen_inr = prices.compute_cost(model_name, sample_in, sample_cached, sample_out)
         total_inr = round(embed_inr + gen_inr, 6)

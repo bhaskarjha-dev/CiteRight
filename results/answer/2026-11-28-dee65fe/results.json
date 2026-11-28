@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0.0",
+  "suite": "answer",
+  "split": "test",
+  "mode": "stub",
+  "snapshot_tag": "corpus-fixture-v2",
+  "resolved_model": "gemini-3.5-flash-lite",
+  "embed_model": "gemini-embedding-2-offline-stub",
+  "reranker_model": "lexical-overlap-rerank-v1",
+  "dataset_version": "citeright-golden-v2",
+  "commit": "dee65fe",
+  "timestamp": "2026-11-28T10:22:56.911916+00:00",
+  "n": 200,
+  "metrics": {
+    "recall_at_5": {
+      "mean": 0.98,
+      "ci_low": 0.96,
+      "ci_high": 0.995,
+      "n": 200,
+      "method": "bootstrap_percentile"
+    },
+    "mrr_at_10": {
+      "mean": 0.9602,
+      "ci_low": 0.9328,
+      "ci_high": 0.9825,
+      "n": 200,
+      "method": "bootstrap_percentile"
+    },
+    "faithfulness": {
+      "mean": 0.945,
+      "ci_low": 0.91,
+      "ci_high": 0.975,
+      "n": 200,
+      "method": "bootstrap_percentile"
+    },
+    "answer_correctness": {
+      "mean": 0.945,
+      "ci_low": 0.91,
+      "ci_high": 0.975,
+      "n": 200,
+      "method": "bootstrap_percentile"
+    },
+    "mean_cost_inr": 0.014988,
+    "mean_latency_ms": 12.39
+  },
+  "per_slice": {
+    "standard": {
+      "n": 44,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.9318,
+        "ci_low": 0.8409,
+        "ci_high": 1.0
+      },
+      "answer_correctness": {
+        "mean": 0.9318,
+        "ci_low": 0.8409,
+        "ci_high": 1.0
+      }
+    },
+    "unanswerable": {
+      "n": 43,
+      "recall_at_5": {
+        "mean": 0.907,
+        "ci_low": 0.814,
+        "ci_high": 0.9767
+      },
+      "faithfulness": {
+        "mean": 0.907,
+        "ci_low": 0.814,
+        "ci_high": 0.9767
+      },
+      "answer_correctness": {
+        "mean": 0.907,
+        "ci_low": 0.814,
+        "ci_high": 0.9767
+      }
+    },
+    "as_of": {
+      "n": 33,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.9697,
+        "ci_low": 0.9091,
+        "ci_high": 1.0
+      },
+      "answer_correctness": {
+        "mean": 0.9697,
+        "ci_low": 0.9091,
+        "ci_high": 1.0
+      }
+    },
+    "hindi": {
+      "n": 27,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "answer_correctness": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      }
+    },
+    "abroad": {
+      "n": 27,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.9259,
+        "ci_low": 0.8148,
+        "ci_high": 1.0
+      },
+      "answer_correctness": {
+        "mean": 0.9259,
+        "ci_low": 0.8148,
+        "ci_high": 1.0
+      }
+    },
+    "tenant": {
+      "n": 26,
+      "recall_at_5": {
+        "mean": 1.0,
+        "ci_low": 1.0,
+        "ci_high": 1.0
+      },
+      "faithfulness": {
+        "mean": 0.9615,
+        "ci_low": 0.8846,
+        "ci_high": 1.0
+      },
+      "answer_correctness": {
+        "mean": 0.9615,
+        "ci_low": 0.8846,
+        "ci_high": 1.0
+      }
+    }
+  },
+  "sample_outputs": [
+    {
+      "id": "cr-gold-0101",
+      "slice": "standard",
+      "question": "Specify the consolidated RBI periodic KYC updation intervals across risk categories and whether self-declaration is permitted.",
+      "cited": [
+        "rbi-md-dor-kyc-2025-11-28#38.a.ii"
+      ],
+      "refused": false,
+      "answer": "As per rbi-md-dor-kyc-2025-11-28#38.a.ii: Under RBI/2025-26/100 Clause 38.a.ii, Regulated Entities shall update KYC for high-risk customers every two years, medium-risk every eight years, and low-risk"
+    },
+    {
+      "id": "cr-gold-0102",
+      "slice": "standard",
+      "question": "What KYC refresh cadence applies to low-risk versus high-risk bank depositors under RBI/2025-26/100?",
+      "cited": [
+        "rbi-md-dor-kyc-2025-11-28#38.a.ii"
+      ],
+      "refused": false,
+      "answer": "As per rbi-md-dor-kyc-2025-11-28#38.a.ii: Under RBI/2025-26/100 Clause 38.a.ii, Regulated Entities shall update KYC for high-risk customers every two years, medium-risk every eight years, and low-risk"
+    },
+    {
+      "id": "cr-gold-0103",
+      "slice": "standard",
+      "question": "When a commercial bank customer's address is unchanged, how does periodic KYC self-declaration work across risk tiers?",
+      "cited": [
+        "rbi-md-dor-kyc-2025-11-28#38.a.ii"
+      ],
+      "refused": false,
+      "answer": "As per rbi-md-dor-kyc-2025-11-28#38.a.ii: Under RBI/2025-26/100 Clause 38.a.ii, Regulated Entities shall update KYC for high-risk customers every two years, medium-risk every eight years, and low-risk"
+    },
+    {
+      "id": "cr-gold-0104",
+      "slice": "standard",
+      "question": "How many years must Video-based Customer Identification Process recordings be stored encrypted under the 2025 KYC consolidation?",
+      "cited": [
+        "rbi-md-dor-kyc-2025-11-28#18.b"
+      ],
+      "refused": false,
+      "answer": "As per rbi-md-dor-kyc-2025-11-28#18.b: Under RBI/2025-26/100 Clause 18.b (2025 consolidated rule), V-CIP recordings must include live geo-tagging within India, concurrent quality check before account "
+    },
+    {
+      "id": "cr-gold-0105",
+      "slice": "standard",
+      "question": "Before activating an account onboarded via video CIP, what quality control and Indian location verification checks apply?",
+      "cited": [
+        "rbi-md-dor-kyc-2025-11-28#18.b"
+      ],
+      "refused": false,
+      "answer": "As per rbi-md-dor-kyc-2025-11-28#18.b: Under RBI/2025-26/100 Clause 18.b (2025 consolidated rule), V-CIP recordings must include live geo-tagging within India, concurrent quality check before account "
+    },
+    {
+      "id": "cr-gold-0106",
+      "slice": "standard",
+      "question": "Describe the mandatory archival period and live geo-tagging checks required for V-CIP interactions.",
+      "cited": [
+        "rbi-md-dor-kyc-2025-11-28#18.b"
+      ],
+      "refused": false,
+      "answer": "As per rbi-md-dor-kyc-2025-11-28#18.b: Under RBI/2025-26/100 Clause 18.b (2025 consolidated rule), V-CIP recordings must include live geo-tagging within India, concurrent quality check before account "
+    }
+  ]
+}

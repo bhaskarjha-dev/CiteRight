@@ -6,7 +6,7 @@ CiteRight follows specification-first, contract-verified, and evaluation-gated e
 
 1. **Written Contracts and Decision Records First:**
    - External interfaces live as machine-validated schemas and specifications before service wiring: `contracts/c1/manifest.schema.json` (corpus snapshot format), `contracts/c3/openapi.json` (HTTP retrieval/answer API), and `contracts/c8/evidence.schema.json` (automated evidence output).
-   - Key technical trade-offs (model selection, `ts_rank_cd` vs `pg_textsearch` lexical search, two-table supersession with `FORCE RLS`, custom SDK router vs proxy dependencies, and exact-match caching) are documented alongside explicit revisit triggers in `docs/adr/0001` through `0004`.
+   - Key technical trade-offs (model selection, `ts_rank_cd` vs `pg_textsearch` lexical search, two-table supersession with `FORCE RLS`, custom SDK router vs proxy dependencies, exact-match caching, and non-CAPTCHA HTML/PDF ingestion) are documented alongside explicit revisit triggers in `docs/adr/0001` through `0005`.
 
 2. **Hand-Authored Security and Retrieval Core:**
    - The core three-leg Reciprocal Rank Fusion (`k = 60`) and PostgreSQL `FORCE ROW LEVEL SECURITY` query (`src/citeright/db/queries/hybrid_rrf_rls.sql`) and SQL migrations (`src/citeright/db/migrations/001` through `003`) are maintained cleanly in readable SQL with parameterized bindings so security reviewers can audit query isolation boundaries without framework indirection.

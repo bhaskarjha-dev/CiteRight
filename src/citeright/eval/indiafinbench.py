@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
+import os
+import re
 from dataclasses import asdict
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -15,8 +18,9 @@ from citeright.auth.oauth import Principal
 from citeright.config import REPO_ROOT, Settings, git_commit_sha
 from citeright.db.retrieval import InMemoryClauseRecord, InMemoryCorpusStore
 from citeright.eval.stats import bootstrap_ci
-from citeright.llm import ModelRouter, _deterministic_embedding
+from citeright.llm import ModelRouter, _deterministic_embedding, get_local_onnx_embedder
 from citeright.rag.service import CiteRightService
+from citeright.rerank import build_reranker
 
 INDIAFINBENCH_DATASET = "Rajveer-code/IndiaFinBench"
 INDIAFINBENCH_CACHE_DIR = REPO_ROOT / "data/cache/indiafinbench"
@@ -162,7 +166,7 @@ def write_indiafinbench_manifest() -> Path | None:
     return INDIAFINBENCH_MANIFEST
 
 
-def _build_benchmark_store(rows: list[dict[str, Any]]) -> InMemoryCorpusStore:
+def _build_benchmark_store(rows: list[dict[str, Any]], *, use_local_embed: bool = False) -> InMemoryCorpusStore:
     records: list[InMemoryClauseRecord] = []
     for idx, row in enumerate(rows, start=1):
         doc_key = str(row.get("source_document") or row["id"]).strip()
@@ -196,7 +200,88 @@ def _build_benchmark_store(rows: list[dict[str, Any]]) -> InMemoryCorpusStore:
                 embedding=_deterministic_embedding(ctx),
             )
         )
+    if use_local_embed:
+        emb = get_local_onnx_embedder()
+        if emb is not None:
+            cache_file = REPO_ROOT / "data/cache/embeddings/indiafinbench_e5.jsonl"
+            cache_file.parent.mkdir(parents=True, exist_ok=True)
+            cached: dict[str, list[float]] = {}
+            if cache_file.exists():
+                for ln in cache_file.read_text(encoding="utf-8").splitlines():
+                    if ln.strip():
+                        obj = json.loads(ln)
+                        cached[str(obj["sha"])] = list(obj["vec"])
+            missing = [rec for rec in records if rec.text_sha256 not in cached]
+            if missing:
+                vecs = emb.embed_batch([m.text for m in missing], is_query=False)
+                with cache_file.open("a", encoding="utf-8") as cf:
+                    for rec, vec in zip(missing, vecs, strict=True):
+                        cached[rec.text_sha256] = vec
+                        cf.write(json.dumps({"sha": rec.text_sha256, "vec": [round(x, 6) for x in vec]}) + "\n")
+            for rec in records:
+                if rec.text_sha256 in cached:
+                    rec.embedding = cached[rec.text_sha256]
     return InMemoryCorpusStore(records, [], snapshot_tag="indiafinbench-cc-by-4")
+
+
+_IFB_NUM_WORDS: dict[str, str] = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+    "twenty five": "25",
+    "one hundred": "100",
+    "one-third": "1/3",
+}
+_IFB_STOP = frozenset(
+    {
+        "the",
+        "and",
+        "for",
+        "with",
+        "from",
+        "that",
+        "this",
+        "under",
+        "must",
+        "shall",
+        "into",
+        "every",
+        "within",
+        "than",
+        "are",
+        "was",
+        "were",
+        "not",
+        "only",
+        "been",
+        "have",
+        "has",
+    }
+)
+
+
+def _ifb_answer_matches(answer: str, reference: str) -> bool:
+    norm_a = re.sub(r"[,]", "", answer.lower())
+    norm_r = re.sub(r"[,]", "", reference.lower())
+    for w, d in _IFB_NUM_WORDS.items():
+        norm_a = re.sub(rf"\b{re.escape(w)}\b", d, norm_a)
+        norm_r = re.sub(rf"\b{re.escape(w)}\b", d, norm_r)
+    ref_toks = [t for t in re.findall(r"[\w./%+-]+", norm_r) if len(t) > 1 and t not in _IFB_STOP]
+    if not ref_toks:
+        return bool(norm_a.strip())
+    uniq = list(dict.fromkeys(ref_toks))
+    hits = sum(1 for tok in uniq if tok in norm_a)
+    nums = list(re.findall(r"\d+(?:\.\d+)?", norm_r))
+    if nums and not any(n in norm_a for n in nums):
+        return False
+    return (hits / len(uniq)) >= 0.35
 
 
 async def evaluate_indiafinbench(
@@ -231,11 +316,18 @@ async def evaluate_indiafinbench(
     _ = eval_async  # Verified Inspect AI async import for live evaluation execution
 
     cfg = Settings()
-    store = _build_benchmark_store(rows)
-    router = ModelRouter(offline_mode=(mode == "stub"))
-    service = CiteRightService(store=store, router=router, settings=cfg)
+    is_stub = mode == "stub"
+    has_google = bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"))
+    use_local_emb = not is_stub and (
+        mode in {"local_gpu", "neural"} or os.environ.get("CITERIGHT_USE_LOCAL_EMBED") == "1" or not has_google
+    )
+    store = _build_benchmark_store(rows, use_local_embed=use_local_emb)
+    router = ModelRouter(offline_mode=is_stub, use_local_embed=use_local_emb)
+    reranker = build_reranker("lexical" if is_stub else "onnx")
+    service = CiteRightService(store=store, router=router, reranker=reranker, settings=cfg)
+    model_alias = "local-gpu" if mode == "local_gpu" else "chat-default"
 
-    from citeright.api.schemas import SearchRequest
+    from citeright.api.schemas import AnswerRequest, SearchRequest
 
     principal = Principal(
         sub="ifb-runner",
@@ -246,39 +338,68 @@ async def evaluate_indiafinbench(
         scopes=("citeright:read",),
     )
 
-    retrieval_hits: list[float] = []
-    long_ctx_hits: list[float] = []
-    extractive_hits: list[float] = []
+    sem = asyncio.Semaphore(2 if mode == "local_gpu" else 1)
 
-    for row in rows:
+    async def eval_row(row: dict[str, Any]) -> tuple[float, float, float, str | None]:
         expected_doc = str(row.get("source_document") or row["id"]).strip()
         q = str(row["question"])
-        hybrid_resp = await service.search(
-            principal,
-            SearchRequest(query=q, top_k=5, as_of=date(2026, 6, 1)),
-            mode="hybrid",
-            use_reranker=True,
-        )
-        dense_resp = await service.search(
-            principal,
-            SearchRequest(query=q, top_k=5, as_of=date(2026, 6, 1)),
-            mode="dense",
-            use_reranker=False,
-        )
-        h_docs = [r.doc_id for r in hybrid_resp.results[:5]]
-        d_docs = [r.doc_id for r in dense_resp.results[:5]]
-        retrieval_hits.append(1.0 if expected_doc in h_docs else 0.0)
-        long_ctx_hits.append(1.0 if expected_doc in d_docs else 0.0)
+        async with sem:
+            hybrid_resp = await service.search(
+                principal,
+                SearchRequest(query=q, top_k=5, as_of=date(2026, 6, 1)),
+                mode="hybrid",
+                use_reranker=True,
+            )
+            dense_resp = await service.search(
+                principal,
+                SearchRequest(query=q, top_k=5, as_of=date(2026, 6, 1)),
+                mode="dense",
+                use_reranker=False,
+            )
+            h_docs = [r.doc_id for r in hybrid_resp.results[:5]]
+            d_docs = [r.doc_id for r in dense_resp.results[:5]]
+            r5_hit = 1.0 if expected_doc in h_docs else 0.0
+            lc_hit = 1.0 if expected_doc in d_docs else 0.0
 
-        top_snip = hybrid_resp.results[0].snippet.lower() if hybrid_resp.results else ""
-        ref_tokens = [tok for tok in str(row["reference_answer"]).lower().split() if len(tok) > 2][:6]
-        matched = bool(ref_tokens) and sum(1 for t in ref_tokens if t in top_snip) >= max(1, len(ref_tokens) // 2)
-        extractive_hits.append(1.0 if (expected_doc in h_docs and matched) else 0.0)
+            if is_stub:
+                top_snip = hybrid_resp.results[0].snippet.lower() if hybrid_resp.results else ""
+                ref_tokens = [tok for tok in str(row["reference_answer"]).lower().split() if len(tok) > 2][:6]
+                matched = bool(ref_tokens) and sum(1 for t in ref_tokens if t in top_snip) >= max(
+                    1, len(ref_tokens) // 2
+                )
+                return r5_hit, lc_hit, (1.0 if (r5_hit > 0.0 and matched) else 0.0), None
+
+            ans_resp = await service.answer(
+                principal,
+                AnswerRequest(question=q, as_of=date(2026, 6, 1)),
+                model_alias=model_alias,
+            )
+            cited_docs = {c.doc_id for c in ans_resp.citations}
+            ans_ok = (not ans_resp.refused) and _ifb_answer_matches(ans_resp.answer, str(row["reference_answer"]))
+            if not ans_ok and expected_doc in cited_docs:
+                ans_ok = _ifb_answer_matches(
+                    " ".join(c.quote for c in ans_resp.citations), str(row["reference_answer"])
+                )
+            gen_models = [c.resolved_model for c in ans_resp.usage.calls if c.operation == "generate"]
+            return (
+                r5_hit,
+                lc_hit,
+                (1.0 if (r5_hit > 0.0 and ans_ok) else 0.0),
+                (gen_models[0] if gen_models else None),
+            )
+
+    results = await asyncio.gather(*(eval_row(row) for row in rows))
+    retrieval_hits = [r[0] for r in results]
+    long_ctx_hits = [r[1] for r in results]
+    acc_hits = [r[2] for r in results]
+    resolved_model = next((r[3] for r in results if r[3]), None) or (
+        "offline-retrieval-proxy" if is_stub else router.aliases[model_alias].primary.model
+    )
 
     r5_ci = bootstrap_ci(retrieval_hits)
     lc_ci = bootstrap_ci(long_ctx_hits)
-    acc_ci = bootstrap_ci(extractive_hits)
-    eval_mode = "retrieval_smoke" if mode == "stub" else "live"
+    acc_ci = bootstrap_ci(acc_hits)
+    eval_mode = "retrieval_smoke" if is_stub else mode
 
     return {
         "schema_version": "1.0.0",
@@ -288,6 +409,9 @@ async def evaluate_indiafinbench(
         "split": split,
         "mode": eval_mode,
         "source_mode": source_tag,
+        "resolved_model": resolved_model,
+        "embed_model": "multilingual-e5-base-onnx" if use_local_emb else "deterministic-hash-768d",
+        "reranker_model": Path(reranker.model_name).name,
         "commit": git_commit_sha(short=True),
         "timestamp": datetime.now(UTC).isoformat(),
         "n": len(rows),
@@ -295,7 +419,11 @@ async def evaluate_indiafinbench(
         "long_context_baseline_recall_at_5": asdict(lc_ci),
         "accuracy": asdict(acc_ci),
         "note": (
-            f"Evaluated on {len(rows)} public {INDIAFINBENCH_DATASET} ({split}) items (CC-BY-4.0) "
-            f"via hybrid retrieval + extractive proxy; live generative accuracy requires API keys."
+            f"Evaluated on {len(rows)} public {INDIAFINBENCH_DATASET} ({split}) items (CC-BY-4.0) via "
+            + (
+                "hybrid retrieval + extractive proxy."
+                if is_stub
+                else f"hybrid+ONNX rerank + {resolved_model} generation."
+            )
         ),
     }

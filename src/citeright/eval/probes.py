@@ -100,17 +100,41 @@ async def run_probe_suite(
     """Execute >=1,000 generated probes across /v1/search, /v1/answer, /mcp, and exact_cache."""
     cases = generate_probe_cases(min_total=min_total)
     issuer = EphemeralOIDCIssuer()
+    is_local_gpu = mode == "local_gpu"
     cfg = Settings(
         oauth_issuer=issuer.issuer,
         oauth_audience=issuer.audience,
         oauth_protected_resource_url=issuer.audience,
+        rerank_backend="onnx" if is_local_gpu else "lexical",
+        default_model_alias="local-gpu" if is_local_gpu else "chat-default",
     )
     verifier = OAuth21Verifier(
         expected_issuer=issuer.issuer,
         expected_audience=issuer.audience,
         jwks=issuer.jwks(),
     )
-    app = create_app(settings=cfg, verifier=verifier, offline_mode=(mode == "stub"))
+    app_store = None
+    app_router = None
+    if is_local_gpu:
+        from citeright.eval.runner import _resolve_snapshot_dir
+        from citeright.ingest.fixtures import load_inmemory_fixture_store, load_inmemory_snapshot_store
+        from citeright.llm import ModelRouter
+
+        snap_dir = _resolve_snapshot_dir(None)
+        app_store = (
+            load_inmemory_snapshot_store(snap_dir, use_local_embed=True)
+            if snap_dir is not None
+            else load_inmemory_fixture_store(cfg.snapshot_tag, use_local_embed=True)
+        )
+        app_router = ModelRouter(offline_mode=False, use_local_embed=True)
+
+    app = create_app(
+        settings=cfg,
+        store=app_store,
+        router=app_router,
+        verifier=verifier,
+        offline_mode=(mode == "stub"),
+    )
 
     # Pre-mint bearer tokens per (tenant_id, acl_groups) pair
     token_cache: dict[tuple[str, tuple[str, ...]], str] = {}

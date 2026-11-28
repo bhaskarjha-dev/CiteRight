@@ -34,11 +34,13 @@ def build_parser() -> argparse.ArgumentParser:
     eval_p = sub.add_parser("eval", help="Run evaluation suites (golden, ablation, probes, indiafinbench)")
     eval_p.add_argument("--suite", default="answer")
     eval_p.add_argument("--split", default="dev")
-    eval_p.add_argument("--mode", default="stub", choices=["stub", "live"])
+    eval_p.add_argument("--mode", default="stub", choices=["stub", "live", "local_gpu", "neural"])
+    eval_p.add_argument("--snapshot", default=None, help="Optional snapshot directory name under data/snapshots/")
 
     bench_p = sub.add_parser("bench", help="Run async HTTP concurrency load benchmark")
     bench_p.add_argument("--concurrency", default="1,4,8")
     bench_p.add_argument("--cloud", action="store_true")
+    bench_p.add_argument("--mode", default="stub", choices=["stub", "live", "local_gpu"])
     bench_p.add_argument("--url", default=None)
     bench_p.add_argument("--token", default=None)
     bench_p.add_argument("--billed-inr", type=float, default=None)
@@ -86,13 +88,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "eval":
         from citeright.eval.runner import run_eval_cli
 
-        return run_eval_cli(suite=args.suite, split=args.split, mode=args.mode)
+        return run_eval_cli(suite=args.suite, split=args.split, mode=args.mode, snapshot=args.snapshot)
     if args.command == "bench":
         from citeright.bench.runner import run_bench_cli
 
         return run_bench_cli(
             concurrency_spec=args.concurrency,
             cloud=args.cloud,
+            mode=args.mode,
             url=args.url,
             token=args.token,
             billed_inr=args.billed_inr,

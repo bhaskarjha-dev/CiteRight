@@ -27,14 +27,14 @@ portals:
     terms_note: "RBI public Master Circular per RBI website Copyright Notice."
 
   rbi_hindi_circulars:
-    url: "https://www.rbi.org.in/hindi/Scripts/BS_ViewMasDirections.aspx"
+    url: "https://www.rbi.org.in/hindi/scripts/BS_ViewListofstandalonecirculars.aspx"
     issuer: "RBI"
-    doc_type: "master_direction_hi"
+    doc_type: "circular_hi"
     language: "hi"
     redistribution: "allowed"
     link_only: false
     max_documents: 15
-    terms_note: "RBI Hindi Master Directions per RBI website Copyright Notice."
+    terms_note: "RBI Hindi circular portal per RBI website Copyright Notice."
 
   sebi_circulars_index:
     url: "https://www.sebi.gov.in/sebiweb/home/HomeAction.do?doListing=yes&sid=1&ssid=7&smid=0"
@@ -45,8 +45,76 @@ portals:
     max_documents: 60
     terms_note: "SEBI citation-only link mode: metadata and official URL indexed without redistributing body text."
 
+public_pdfs:
+  - doc_id: "rbi-hi-utkarsh-2026-04-10"
+    issuer: "RBI"
+    doc_type: "strategy_hi"
+    title: "भारतीय रिज़र्व बैंक उत्कर्ष विज़न दस्तावेज़ (Hindi)"
+    official_ref: "RBI/UTKARSH/2026-HIN"
+    issued_on: "2026-04-10"
+    effective_from: "2026-04-10"
+    applies_to: ["commercial_bank", "nbfc"]
+    language: "hi"
+    url: "https://www.rbi.org.in/hindi1/Upload/content/PDFs/Utkarsh202910042026_HIN.pdf"
+    redistribution: "allowed"
+    terms_note: "RBI official Hindi public PDF document."
+
+  - doc_id: "sec-reg-sp-final-rule-2024-06-03"
+    issuer: "SEC"
+    doc_type: "final_rule_pdf"
+    title: "SEC Regulation S-P Final Rule (Release No. 34-100155)"
+    official_ref: "SEC/34-100155"
+    issued_on: "2024-06-03"
+    effective_from: "2024-08-02"
+    applies_to: ["listed_entity", "amc_broker"]
+    language: "en"
+    url: "https://www.sec.gov/files/rules/final/2024/34-100155.pdf"
+    redistribution: "allowed"
+    terms_note: "US federal public domain regulatory final rule PDF (17 CFR Part 248)."
+
+ecfr_xml_sources:
+  - doc_id: "sec-reg-sp-248-ecfr"
+    issuer: "SEC"
+    doc_type: "rule"
+    title: "SEC Regulation S-P 17 CFR Part 248 (Privacy of Consumer Financial Information)"
+    official_ref: "17-CFR-248"
+    issued_on: "2024-06-03"
+    effective_from: "2024-08-02"
+    applies_to: ["listed_entity", "amc_broker"]
+    url: "https://www.ecfr.gov/api/versioner/v1/full/2026-01-01/title-17.xml?part=248"
+    redistribution: "allowed"
+    terms_note: "Official eCFR XML Title 17 Part 248 (public domain)."
+
+sebi_link_records:
+  - doc_id: "sebi-cir-lodr-reg30-2025-07-14"
+    official_ref: "SEBI/HO/CFD/PoD2/CIR/P/2025/99"
+    title: "SEBI Master Circular for Compliance with LODR Regulations (Regulation 30 Disclosure Timelines)"
+    issued_on: "2025-07-14"
+    applies_to: ["listed_entity"]
+    source_url: "https://www.sebi.gov.in/legal/master-circulars/jul-2025/master-circular-lodr.html"
+
+  - doc_id: "sebi-cir-amc-surveillance-2025-08-05"
+    official_ref: "SEBI/HO/IMD/IMD-I/CIR/P/2025/108"
+    title: "SEBI Circular on Institutional Mechanism for Asset Management Companies"
+    issued_on: "2025-08-05"
+    applies_to: ["amc_broker"]
+    source_url: "https://www.sebi.gov.in/legal/circulars/aug-2025/amc-institutional-mechanism.html"
+
+  - doc_id: "sebi-cir-cscrf-2024-08-20"
+    official_ref: "SEBI/HO/ITD-1/ITD_CSC_EXT/P/CIR/2024/113"
+    title: "SEBI Cybersecurity and Cyber Resilience Framework (CSCRF) for SEBI Regulated Entities"
+    issued_on: "2024-08-20"
+    applies_to: ["listed_entity", "amc_broker"]
+    source_url: "https://www.sebi.gov.in/legal/circulars/aug-2024/cybersecurity-and-cyber-resilience-framework-cscrf-for-sebi-regulated-entities-_85964.html"
+
+  - doc_id: "sebi-cir-cscrf-clarif-2025-08-28"
+    official_ref: "SEBI/HO/ITD-1/ITD_CSC_EXT/P/CIR/2025/119"
+    title: "SEBI Technical Clarifications on Cybersecurity and Cyber Resilience Framework (CSCRF)"
+    issued_on: "2025-08-28"
+    applies_to: ["listed_entity", "amc_broker"]
+    source_url: "https://www.sebi.gov.in/legal/circulars/aug-2025/technical-clarifications-on-cscrf.html"
+
 abroad_references:
-  # Public-sector regulatory excerpts from FCA (UK), MAS (Singapore), and SEC (US) for cross-jurisdiction slices.
   - doc_id: "fca-sysc-4-1-general-organisational"
     issuer: "FCA"
     doc_type: "handbook_rule"

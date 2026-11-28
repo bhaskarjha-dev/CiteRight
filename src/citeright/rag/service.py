@@ -30,12 +30,13 @@ from citeright.config import Settings
 from citeright.db.retrieval import ClauseCandidate, CorpusStore, extract_regulatory_refs
 from citeright.llm import ModelRouter
 from citeright.rag.validator import DraftCitation, validate_answer_citations
-from citeright.rerank import Reranker, build_reranker
+from citeright.rerank import LexicalOverlapReranker, OnnxCrossEncoderReranker, Reranker, build_reranker
 
 SYSTEM_PROMPT = (
     "You are CiteRight, a regulatory compliance assistant for Indian financial regulation. "
-    "Answer strictly from the authorized CONTEXT_PASSAGES provided below for the requested as_of date. "
-    "Every claim must cite an exact doc_id, clause_id, and verbatim quote from CONTEXT_PASSAGES. "
+    "Answer concisely (1-3 sentences) strictly from the authorized CONTEXT_PASSAGES provided below for the requested as_of date. "
+    "Cite 1-2 directly supporting passages with exact doc_id, full clause_id (doc_id#suffix as shown in the bracket header), "
+    "and a short verbatim substring quote (under 220 characters) from CONTEXT_PASSAGES. "
     "If the passages do not support an answer, set refused=true with refusal_code='insufficient_evidence'."
 )
 
@@ -76,6 +77,8 @@ class CiteRightService:
         *,
         mode: str = "hybrid",
         use_reranker: bool = True,
+        lexical_scoring: str | None = None,
+        contextual: bool = False,
     ) -> SearchResponse:
         """Execute permission-first hybrid RRF retrieval and optional reranking."""
         as_of = req.as_of or date.today()
@@ -106,13 +109,17 @@ class CiteRightService:
             exclude_clause_ids=tuple(req.exclude_clause_ids),
             snapshot_tag=snap,
             mode=mode,
+            lexical_scoring=lexical_scoring,
+            contextual=contextual,
         )
 
-        ranked = (
-            await self.reranker.rerank(req.query, candidates, top_k=req.top_k)
-            if use_reranker and candidates
-            else candidates[: req.top_k]
-        )
+        if use_reranker and candidates:
+            if contextual and isinstance(self.reranker, (LexicalOverlapReranker, OnnxCrossEncoderReranker)):
+                ranked = await self.reranker.rerank(req.query, candidates, top_k=req.top_k, contextual=True)
+            else:
+                ranked = await self.reranker.rerank(req.query, candidates, top_k=req.top_k)
+        else:
+            ranked = candidates[: req.top_k]
 
         items = [
             SearchResultItem(
@@ -140,9 +147,10 @@ class CiteRightService:
         principal: Principal,
         req: AnswerRequest,
         *,
-        model_alias: str = "chat-default",
+        model_alias: str | None = None,
     ) -> AnswerResponse:
         """Return a cited asOf answer or enumerated refusal with exact-match RLS cache."""
+        active_alias = model_alias or self.settings.default_model_alias
         start = time.perf_counter()
         as_of = req.as_of or date.today()
         snap = req.snapshot_tag or self.settings.snapshot_tag
@@ -155,7 +163,7 @@ class CiteRightService:
             as_of=as_of,
             prompt_version=self.settings.prompt_version,
             query_text=req.question,
-            model_alias=model_alias,
+            model_alias=active_alias,
         )
         if cached is not None:
             cached["trace_id"] = trace_id
@@ -214,7 +222,7 @@ class CiteRightService:
 
         user_prompt = _format_rag_prompt(req.question, as_of, top_passages)
         draft, gen_call = await self.router.generate_structured(
-            alias=model_alias,
+            alias=active_alias,
             system_prompt=SYSTEM_PROMPT,
             user_prompt=user_prompt,
             response_schema=_ModelStructuredAnswer,
@@ -299,7 +307,7 @@ class CiteRightService:
             as_of=as_of,
             prompt_version=self.settings.prompt_version,
             query_text=req.question,
-            model_alias=model_alias,
+            model_alias=active_alias,
             response_json=response.model_dump(mode="json"),
         )
         return response
@@ -467,10 +475,8 @@ def _parse_since_date(since: str) -> date:
 def _format_rag_prompt(question: str, as_of: date, passages: list[ClauseCandidate]) -> str:
     ctx_lines: list[str] = []
     for p in passages:
-        body = (
-            f"SEBI LINK-ONLY METADATA ({p.source_url}): {p.doc_title}"
-            if p.link_only
-            else p.text.replace("\n", " ")
-        )
+        flat_text = p.text.replace("\n", " ")
+        max_chars = 620 if any("\u0900" <= ch <= "\u097f" for ch in flat_text) else 1100
+        body = f"SEBI LINK-ONLY METADATA ({p.source_url}): {p.doc_title}" if p.link_only else flat_text[:max_chars]
         ctx_lines.append(f"[{p.doc_id} | {p.clause_id} | effective {p.effective_from}] :: {body}")
     return f"AS_OF_DATE: {as_of.isoformat()}\nQUESTION: {question}\n\nCONTEXT_PASSAGES:\n" + "\n".join(ctx_lines)
